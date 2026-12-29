@@ -1,0 +1,11 @@
+# Local test artifacts and OS junk
+.qa/
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+
+# Local-only helper scripts & personal backup exports
+copy-to-antigravity.cmd
+scripts/copy-project.ps1
+Hazel-2026-*.json

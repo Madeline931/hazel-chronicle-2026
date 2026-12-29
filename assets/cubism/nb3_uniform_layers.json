@@ -1,0 +1,133 @@
+{
+  "version": "3.5-nb3-uniform",
+  "layers": {
+    "nb3_sleeve_left": {
+      "texture": "./assets/cubism/nb3_uniform/nb3_sleeve_left.png",
+      "bbox": [
+        529.69,
+        719.53,
+        899.22,
+        1581.25
+      ],
+      "size": [
+        473,
+        1103
+      ],
+      "id": "Extra_NB3_SleeveLeft",
+      "label": "右衬衫袖",
+      "group": "nb3_sleeve_left",
+      "renderOrder": 5.2,
+      "grid": [
+        16,
+        30
+      ]
+    },
+    "nb3_sleeve_right": {
+      "texture": "./assets/cubism/nb3_uniform/nb3_sleeve_right.png",
+      "bbox": [
+        1142.97,
+        718.75,
+        1520.31,
+        1579.69
+      ],
+      "size": [
+        483,
+        1102
+      ],
+      "id": "Extra_NB3_SleeveRight",
+      "label": "左衬衫袖(风纪袖章)",
+      "group": "nb3_sleeve_right",
+      "renderOrder": 5.4,
+      "grid": [
+        16,
+        30
+      ]
+    },
+    "nb3_skirt": {
+      "texture": "./assets/cubism/nb3_uniform/nb3_skirt.png",
+      "bbox": [
+        709.38,
+        1176.56,
+        1340.62,
+        1790.62
+      ],
+      "size": [
+        808,
+        786
+      ],
+      "id": "Extra_NB3_Skirt",
+      "label": "蓝格百褶裙",
+      "group": "skirt",
+      "renderOrder": 7.0,
+      "grid": [
+        24,
+        24
+      ]
+    },
+    "nb3_upper_body": {
+      "texture": "./assets/cubism/nb3_uniform/nb3_upper_body.png",
+      "bbox": [
+        761.05,
+        628.42,
+        1288.95,
+        1447.58
+      ],
+      "size": [
+        551,
+        855
+      ],
+      "id": "Extra_NB3_UpperBody",
+      "label": "制服上衣",
+      "group": "upper_body",
+      "renderOrder": 8.0,
+      "grid": [
+        24,
+        28
+      ]
+    },
+    "nb3_spiral_drill": {
+      "texture": "./assets/cubism/nb3_uniform/nb3_spiral_drill.png",
+      "bbox": [
+        1070.09,
+        541.98,
+        1272.28,
+        890.56
+      ],
+      "size": [
+        500,
+        862
+      ],
+      "id": "Extra_NB3_SpiralDrill",
+      "label": "螺旋卷发",
+      "group": "spiral_drill",
+      "zDepth": 0.85,
+      "renderOrder": 8.4,
+      "grid": [
+        16,
+        28
+      ]
+    },
+    "nb3_cherries": {
+      "texture": "./assets/cubism/nb3_uniform/nb3_cherries.png",
+      "bbox": [
+        1124.28,
+        519.73,
+        1242.76,
+        619.21
+      ],
+      "size": [
+        293,
+        246
+      ],
+      "id": "Extra_NB3_Cherries",
+      "label": "双樱桃发饰",
+      "group": "cherries",
+      "zDepth": 0.88,
+      "renderOrder": 28.5,
+      "grid": [
+        10,
+        10
+      ]
+    }
+  }
+}

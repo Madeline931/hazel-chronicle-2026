@@ -1,0 +1,97 @@
+@media(max-width:1180px){
+.wrap{width:94%}
+nav a{padding:9px 10px;font-size:14px}
+nav a .ico{display:none}
+.homegrid{grid-template-columns:1.9fr 1fr;gap:16px}
+#daily,.heat{padding:20px}
+.intro{width:64%}
+.intro .tags{gap:5px}
+.intro .chip{padding:5px 9px}
+.heroFigure{width:56%;left:22%}
+#daily .sticker{width:70px}
+}
+@media(max-width:960px){
+.bar{flex-wrap:wrap;height:auto;gap:4px;padding-top:8px}
+nav{order:3;flex-basis:100%;overflow-x:auto;scrollbar-width:none;justify-content:space-between}
+nav a.active{border-radius:9px 9px 0 0}
+nav a.active:after{bottom:0}
+.homegrid{display:block}
+#daily{min-height:180px;padding-right:120px}
+#daily .sticker{width:100px}
+.heading,.cover{padding-left:46px}
+.heroArt{right:0}
+.heroFigure{top:9%;width:69%;left:18%}
+.wardrobe{bottom:18px;right:18px}
+.doodles{display:none}
+.stages,.arcs{grid-template-columns:1fr 1fr}
+#filters{scroll-margin-top:125px}
+#mascot:not(.mini){width:148px}
+#pet{height:192px}
+}
+@media(max-width:760px){
+body{font-size:14px}
+.wrap{width:calc(100% - 28px)}
+.brand{font-size:19px}
+.brand img{width:38px;height:33px}
+nav a{padding:8px 12px;font-size:14px}
+#main{padding-top:17px}
+.paper{padding:17px;margin-bottom:17px;border-radius:14px}
+h1{font-size:24px}h2{font-size:18px}
+.cover{padding:27px 18px 20px 26px}
+.cover:before{inset:6px}
+.intro{width:100%}
+.intro h1{font-size:clamp(33px,7vw,46px);margin:14px 0 8px}
+.intro em{font-size:.74em}
+.eyebrow{font-size:9px;letter-spacing:1px;gap:8px}
+.eyebrow span{font-size:11px;padding:2px 6px}
+.subtitle{font-size:14px;letter-spacing:.04em}
+.heroArt{width:37%;top:0;height:176px;overflow:hidden}
+.heroFigure{width:min(76%,135px);top:10px;left:9%}
+.wardrobe{font-size:11px;right:13px;bottom:auto;top:123px;padding:4px 9px}
+.rings{left:-13px}
+.rings i{width:26px;height:7px}
+.rings i:after{height:12px;width:12px}
+.search{height:46px;margin:36px 0 11px;padding:0 12px;border-radius:11px}
+.drawer .search{margin-top:15px}
+.search input{font-size:14px}
+kbd{display:none}
+.intro .chip{font-size:12px}
+.homegrid{margin-top:18px}
+#daily{padding:19px 17px 20px;min-height:190px}
+#daily .sticker{width:68px}
+#daily p{font-size:16px;margin:12px 0 18px}
+.metrics{font-size:11px}
+.metrics b{font-size:18px}
+.metrics span+span:before{margin:0 7px;height:11px}
+.calendar{min-width:595px}.calendar small{font-size:10px}
+.stages,.grid{grid-template-columns:1fr;gap:14px}
+.stagepic{height:160px}
+.heading{padding-right:110px;height:150px}
+.heading img{width:93px;right:12px}
+.heading small,.heading span{font-size:12px}
+.entry summary{gap:9px}
+.entry strong,.entry .date{font-size:15px}
+.entry .date{min-width:48px}
+.entry small,.entry .minor{font-size:11px}
+.actions{gap:3px}
+.actions button{font-size:12px;padding:5px 7px;gap:3px}
+.tags{gap:5px}
+.tabs{gap:4px}
+.tabs a{padding:7px 10px}
+#filters{gap:7px}
+#filters input{flex:1 0 100%}
+#filters select{flex:1 1 42%;max-width:100%}
+.gallery{grid-template-columns:1fr 1fr;gap:8px}
+.gallery img{height:145px}
+.styles img{height:195px}
+dialog{padding:16px}
+.line,.hit{display:block}
+.line small,.hit small{display:block}
+#light button{padding:6px;font-size:13px}
+.ring{gap:10px;font-size:12px}
+.ring svg{width:33%}
+#mascot.mini{width:52px;right:8px}
+.mini #pet{height:52px}
+}
+@media(max-width:375px){.intro h1{font-size:29px}.eyebrow{letter-spacing:0}.intro .subtitle{font-size:12px}.metrics span+span:before{margin:0 4px}.wardrobe{top:112px}.intro .heroSearch{margin-top:39px}}
+

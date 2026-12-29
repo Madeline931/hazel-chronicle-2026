@@ -1,0 +1,107 @@
+{
+  "inner_body": {
+    "texture": "./assets/cubism/inner_body_straps.png",
+    "bbox": [
+      772,
+      611,
+      1279,
+      1793
+    ],
+    "size": [
+      507,
+      1182
+    ],
+    "id": "Extra_InnerBody",
+    "label": "内层身体(素体)",
+    "group": "inner_body",
+    "grid": [
+      30,
+      60
+    ],
+    "renderOrder": 2.1
+  },
+  "leg_left": {
+    "texture": "./assets/cubism/leg_left.png",
+    "bbox": [
+      790,
+      1654,
+      1025,
+      3250
+    ],
+    "size": [
+      235,
+      1596
+    ],
+    "id": "Extra_LegLeft",
+    "label": "右腿与鞋袜",
+    "group": "leg_left",
+    "grid": [
+      12,
+      30
+    ],
+    "renderOrder": 1.5
+  },
+  "leg_right": {
+    "texture": "./assets/cubism/leg_right.png",
+    "bbox": [
+      1025,
+      1654,
+      1260,
+      3250
+    ],
+    "size": [
+      235,
+      1596
+    ],
+    "id": "Extra_LegRight",
+    "label": "左腿与鞋袜",
+    "group": "leg_right",
+    "grid": [
+      12,
+      30
+    ],
+    "renderOrder": 1.6
+  },
+  "bare_arm_left": {
+    "texture": "./assets/cubism/bare_arm_left.png",
+    "bbox": [
+      413,
+      715,
+      905,
+      1753
+    ],
+    "size": [
+      492,
+      1038
+    ],
+    "id": "Extra_BareArmLeft",
+    "label": "素体右臂与手",
+    "group": "bare_arm_left",
+    "grid": [
+      22,
+      52
+    ],
+    "renderOrder": 1.7
+  },
+  "bare_arm_right": {
+    "texture": "./assets/cubism/bare_arm_right.png",
+    "bbox": [
+      1146,
+      715,
+      1637,
+      1752
+    ],
+    "size": [
+      491,
+      1037
+    ],
+    "id": "Extra_BareArmRight",
+    "label": "素体左臂与手",
+    "group": "bare_arm_right",
+    "grid": [
+      22,
+      52
+    ],
+    "renderOrder": 1.72
+  }
+}

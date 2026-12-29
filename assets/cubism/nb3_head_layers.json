@@ -1,0 +1,591 @@
+{
+  "version": "3.5-nb3-head",
+  "scaleFromNb3": 0.4043848101265823,
+  "sockets": {
+    "eye_r": {
+      "nb3_sclera_box": [
+        664,
+        899,
+        855,
+        1029
+      ],
+      "world_center": [
+        938.06,
+        467.97
+      ],
+      "world_size": [
+        77.24,
+        52.57
+      ]
+    },
+    "eye_l": {
+      "nb3_sclera_box": [
+        1094,
+        898,
+        1286,
+        1028
+      ],
+      "world_center": [
+        1112.14,
+        467.57
+      ],
+      "world_size": [
+        77.64,
+        52.57
+      ]
+    }
+  },
+  "mouthCenter": [
+    1026.21,
+    556.33
+  ],
+  "layers": {
+    "nb3_back_hair": {
+      "texture": "./assets/cubism/nb3_head/nb3_back_hair.png",
+      "bbox": [
+        771.25,
+        134.76,
+        1273.09,
+        641.05
+      ],
+      "nb3_box": [
+        347,
+        140,
+        1588,
+        1392
+      ],
+      "size": [
+        1015,
+        1024
+      ],
+      "id": "Extra_NB3_BackHair",
+      "label": "后发",
+      "group": "back_hair",
+      "zDepth": -0.35,
+      "renderOrder": 1.2,
+      "grid": [
+        24,
+        24
+      ]
+    },
+    "nb3_face_base": {
+      "texture": "./assets/cubism/nb3_head/nb3_face_base.png",
+      "bbox": [
+        856.98,
+        199.87,
+        1193.43,
+        622.85
+      ],
+      "nb3_box": [
+        559,
+        301,
+        1391,
+        1347
+      ],
+      "size": [
+        815,
+        1024
+      ],
+      "id": "Extra_NB3_FaceBase",
+      "label": "脸部轮廓",
+      "group": "face_base",
+      "zDepth": 0.7,
+      "renderOrder": 11,
+      "grid": [
+        24,
+        26
+      ]
+    },
+    "nb3_sclera_r": {
+      "texture": "./assets/cubism/nb3_head/nb3_sclera_r.png",
+      "bbox": [
+        896.2,
+        438.45,
+        979.91,
+        497.9
+      ],
+      "nb3_box": [
+        656,
+        891,
+        863,
+        1038
+      ],
+      "size": [
+        207,
+        147
+      ],
+      "id": "Extra_NB3_ScleraR",
+      "label": "右眼眼白",
+      "group": "eye_r",
+      "eyePart": "sclera",
+      "zDepth": 0.71,
+      "renderOrder": 13,
+      "grid": [
+        16,
+        12
+      ]
+    },
+    "nb3_iris_r": {
+      "texture": "./assets/cubism/nb3_head/nb3_iris_r.png",
+      "bbox": [
+        910.56,
+        439.06,
+        968.79,
+        495.67
+      ],
+      "nb3_box": [
+        691.5,
+        892.5,
+        835.5,
+        1032.5
+      ],
+      "size": [
+        384,
+        375
+      ],
+      "id": "Extra_NB3_IrisR",
+      "label": "右眼瞳孔",
+      "group": "eye_r",
+      "eyePart": "iris",
+      "maskRef": "Extra_NB3_ScleraR",
+      "zDepth": 0.715,
+      "renderOrder": 14,
+      "grid": [
+        14,
+        14
+      ]
+    },
+    "nb3_lash_r": {
+      "texture": "./assets/cubism/nb3_head/nb3_lash_upper_r.png",
+      "bbox": [
+        873.15,
+        422.28,
+        985.98,
+        500.73
+      ],
+      "nb3_box": [
+        599,
+        851,
+        878,
+        1045
+      ],
+      "size": [
+        279,
+        194
+      ],
+      "id": "Extra_NB3_LashR",
+      "label": "右眼上睫毛",
+      "group": "eye_r",
+      "eyePart": "lash_upper",
+      "zDepth": 0.74,
+      "renderOrder": 15,
+      "grid": [
+        18,
+        12
+      ]
+    },
+    "nb3_sclera_l": {
+      "texture": "./assets/cubism/nb3_head/nb3_sclera_l.png",
+      "bbox": [
+        1070.09,
+        438.05,
+        1154.61,
+        497.49
+      ],
+      "nb3_box": [
+        1086,
+        890,
+        1295,
+        1037
+      ],
+      "size": [
+        209,
+        147
+      ],
+      "id": "Extra_NB3_ScleraL",
+      "label": "左眼眼白",
+      "group": "eye_l",
+      "eyePart": "sclera",
+      "zDepth": 0.71,
+      "renderOrder": 18,
+      "grid": [
+        16,
+        12
+      ]
+    },
+    "nb3_iris_l": {
+      "texture": "./assets/cubism/nb3_head/nb3_iris_l.png",
+      "bbox": [
+        1081.21,
+        438.45,
+        1139.85,
+        495.47
+      ],
+      "nb3_box": [
+        1113.5,
+        891,
+        1258.5,
+        1032
+      ],
+      "size": [
+        384,
+        375
+      ],
+      "id": "Extra_NB3_IrisL",
+      "label": "左眼瞳孔",
+      "group": "eye_l",
+      "eyePart": "iris",
+      "maskRef": "Extra_NB3_ScleraL",
+      "zDepth": 0.715,
+      "renderOrder": 19,
+      "grid": [
+        14,
+        14
+      ]
+    },
+    "nb3_lash_l": {
+      "texture": "./assets/cubism/nb3_head/nb3_lash_upper_l.png",
+      "bbox": [
+        1064.02,
+        421.87,
+        1177.25,
+        500.73
+      ],
+      "nb3_box": [
+        1071,
+        850,
+        1351,
+        1045
+      ],
+      "size": [
+        280,
+        195
+      ],
+      "id": "Extra_NB3_LashL",
+      "label": "左眼上睫毛",
+      "group": "eye_l",
+      "eyePart": "lash_upper",
+      "zDepth": 0.74,
+      "renderOrder": 20,
+      "grid": [
+        18,
+        12
+      ]
+    },
+    "nb3_nose": {
+      "texture": "./assets/cubism/nb3_head/nb3_nose.png",
+      "bbox": [
+        1020.75,
+        511.65,
+        1030.05,
+        523.78
+      ],
+      "nb3_box": [
+        964,
+        1072,
+        987,
+        1102
+      ],
+      "size": [
+        23,
+        30
+      ],
+      "id": "Extra_NB3_Nose",
+      "label": "鼻子",
+      "group": "nose",
+      "zDepth": 0.76,
+      "renderOrder": 21,
+      "grid": [
+        6,
+        6
+      ]
+    },
+    "nb3_mouth_closed": {
+      "texture": "./assets/cubism/nb3_head/nb3_mouth_closed.png",
+      "bbox": [
+        1005.39,
+        551.28,
+        1047.04,
+        560.98
+      ],
+      "nb3_box": [
+        926,
+        1170,
+        1029,
+        1194
+      ],
+      "size": [
+        103,
+        24
+      ],
+      "id": "Extra_NB3_MouthClosed",
+      "label": "闭合嘴唇",
+      "group": "mouth_closed",
+      "zDepth": 0.75,
+      "renderOrder": 22,
+      "grid": [
+        12,
+        6
+      ]
+    },
+    "nb3_brow_r": {
+      "texture": "./assets/cubism/nb3_head/nb3_brow_r.png",
+      "bbox": [
+        875.18,
+        392.35,
+        982.34,
+        419.85
+      ],
+      "nb3_box": [
+        604,
+        777,
+        869,
+        845
+      ],
+      "size": [
+        265,
+        68
+      ],
+      "id": "Extra_NB3_BrowR",
+      "label": "右眉毛",
+      "group": "brow_r",
+      "zDepth": 0.78,
+      "renderOrder": 26,
+      "grid": [
+        14,
+        6
+      ]
+    },
+    "nb3_brow_l": {
+      "texture": "./assets/cubism/nb3_head/nb3_brow_l.png",
+      "bbox": [
+        1066.85,
+        391.95,
+        1174.82,
+        419.85
+      ],
+      "nb3_box": [
+        1078,
+        776,
+        1345,
+        845
+      ],
+      "size": [
+        267,
+        69
+      ],
+      "id": "Extra_NB3_BrowL",
+      "label": "左眉毛",
+      "group": "brow_l",
+      "zDepth": 0.78,
+      "renderOrder": 27,
+      "grid": [
+        14,
+        6
+      ]
+    },
+    "nb3_front_hair": {
+      "texture": "./assets/cubism/nb3_head/nb3_front_hair.png",
+      "bbox": [
+        761.54,
+        134.76,
+        1276.73,
+        646.71
+      ],
+      "nb3_box": [
+        323,
+        140,
+        1597,
+        1406
+      ],
+      "size": [
+        1024,
+        1018
+      ],
+      "id": "Extra_NB3_FrontHair",
+      "label": "前发刘海",
+      "group": "front_hair",
+      "zDepth": 1.15,
+      "renderOrder": 29,
+      "grid": [
+        26,
+        26
+      ]
+    },
+    "nb3_lash_lower_r": {
+      "texture": "./assets/cubism/nb3_head/nb3_lash_lower_r.png",
+      "bbox": [
+        873.15,
+        422.28,
+        985.98,
+        500.73
+      ],
+      "nb3_box": [
+        599,
+        851,
+        878,
+        1045
+      ],
+      "size": [
+        279,
+        194
+      ],
+      "id": "Extra_NB3_LashLowerR",
+      "label": "右眼下眼睑与双眼皮",
+      "group": "eye_r",
+      "eyePart": "lash_lower",
+      "zDepth": 0.74,
+      "renderOrder": 14.9,
+      "grid": [
+        18,
+        12
+      ]
+    },
+    "nb3_lash_lower_l": {
+      "texture": "./assets/cubism/nb3_head/nb3_lash_lower_l.png",
+      "bbox": [
+        1064.02,
+        421.87,
+        1177.25,
+        500.73
+      ],
+      "nb3_box": [
+        1071,
+        850,
+        1351,
+        1045
+      ],
+      "size": [
+        280,
+        195
+      ],
+      "id": "Extra_NB3_LashLowerL",
+      "label": "左眼下眼睑与双眼皮",
+      "group": "eye_l",
+      "eyePart": "lash_lower",
+      "zDepth": 0.74,
+      "renderOrder": 19.9,
+      "grid": [
+        18,
+        12
+      ]
+    },
+    "nb3_closed_eye_r": {
+      "texture": "./assets/cubism/nb3_head/nb3_closed_eye_r.png",
+      "bbox": [
+        880.43,
+        446.44,
+        981.53,
+        488.09
+      ],
+      "nb3_box": [
+        617,
+        886,
+        867,
+        989
+      ],
+      "size": [
+        250,
+        103
+      ],
+      "id": "Extra_NB3_ClosedEyeR",
+      "label": "右眼闭眼笑眼",
+      "group": "eye_r",
+      "eyePart": "closed",
+      "zDepth": 0.742,
+      "renderOrder": 15.2,
+      "grid": [
+        18,
+        8
+      ]
+    },
+    "nb3_closed_eye_l": {
+      "texture": "./assets/cubism/nb3_head/nb3_closed_eye_l.png",
+      "bbox": [
+        1066.45,
+        444.82,
+        1167.95,
+        485.26
+      ],
+      "nb3_box": [
+        1077,
+        882,
+        1328,
+        982
+      ],
+      "size": [
+        251,
+        100
+      ],
+      "id": "Extra_NB3_ClosedEyeL",
+      "label": "左眼闭眼笑眼",
+      "group": "eye_l",
+      "eyePart": "closed",
+      "zDepth": 0.742,
+      "renderOrder": 20.2,
+      "grid": [
+        18,
+        8
+      ]
+    },
+    "nb3_neck": {
+      "bbox": [
+        913,
+        494,
+        1137,
+        746
+      ],
+      "id": "Extra_NB3_Neck",
+      "label": "脖子",
+      "group": "neck",
+      "zDepth": 0,
+      "renderOrder": 2,
+      "grid": [
+        20,
+        32
+      ],
+      "material": "procedural-neck"
+    }
+  },
+  "hdCubismTextures": {
+    "ArtMesh9": {
+      "texture": "./assets/cubism/nb3_head/nb3_mouth_cavity.png",
+      "uvBounds": [
+        0.963732,
+        0.647289,
+        0.989563,
+        0.663727
+      ],
+      "size": [
+        512,
+        326
+      ]
+    },
+    "ArtMesh8": {
+      "texture": "./assets/cubism/nb3_head/nb3_mouth_tongue.png",
+      "uvBounds": [
+        0.963732,
+        0.629442,
+        0.985806,
+        0.641184
+      ],
+      "size": [
+        512,
+        272
+      ]
+    },
+    "ArtMesh7": {
+      "texture": "./assets/cubism/nb3_head/nb3_mouth_teeth.png",
+      "uvBounds": [
+        0.757084,
+        0.615822,
+        0.779158,
+        0.622397
+      ],
+      "size": [
+        512,
+        153
+      ]
+    }
+  }
+}
