@@ -22,6 +22,7 @@ export function personView(p){
  return `<div class="storyPage personPage">
   <div class="row between"><a href="#people">← 人物关系档案</a><small>${h(p.group)}</small></div>
   <h1>${h(p.title)} <small>${h(p.role)}</small></h1>
+  <div class="tags"><small>资料日期 · ${h(p.span)}</small>${p.tags.map(t=>`<span class="chip">${h(t)}</span>`).join('')}</div>
   <p class="storyLead">${h(p.summary)}</p>
   <ol class="storySteps">${p.steps.map(stepView).join('')}</ol>
   ${bookRefs(p)}

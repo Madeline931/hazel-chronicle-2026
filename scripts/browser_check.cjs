@@ -24,6 +24,7 @@ const fs=require('fs'),assert=require('node:assert/strict'),open=launch
 fs.mkdirSync('.qa',{recursive:true})
 const questions=require('../data/quiz.json')
 ;(async()=>{
+if(process.argv.includes('--next-only'))return verifyNext()
 if(process.argv.includes('--cover')){
  const browser=await chromium.launch({channel:'msedge',headless:true})
  try{
@@ -59,6 +60,7 @@ for(let i=0;i<10;i++){
  await click('[data-next]')
 }
 assert.match(await at('.grade').innerText(),/90%/)
+assert.match(await at('.stampWall').innerText(),/90%/)
 await click('[data-quit]');await click('[data-test=wrong]');assert.match(await at('.test').innerText(),/1\/1/)
 await click('[data-quit]')
 for(const n of [20,120]){
@@ -162,7 +164,136 @@ await phone.close()
 console.log('errors',errors)
 assert.equal(errors.length,0)
 await browser.close()
+await verifyNext()
 })().catch(e=>{console.error(e);process.exit(1)})
 
 
 
+
+// Externally hosted frames are fulfilled locally, even when testing the opt-in player.
+async function verifyNext(){
+ const browser=await chromium.launch({channel:'msedge',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-background-networking']})
+ try{
+  for(const [width,height,base] of [[1366,880,'http://127.0.0.1:39627/hazel/'],[1440,960,'http://127.0.0.1:39626/'],[390,844,'http://127.0.0.1:39627/hazel/']]){
+   if(process.argv.includes('--phone-only')&&width!==390)continue
+   const ctx=await browser.newContext({viewport:{width,height},hasTouch:width===390,reducedMotion:width===390?'reduce':'no-preference'})
+   const p=await ctx.newPage(),errors=[],players=[]
+   p.setDefaultTimeout(12000)
+   p.on('pageerror',err=>errors.push(err.message))
+   p.on('console',m=>{if(m.type()==='error'&&(!m.location().url||m.location().url.startsWith(base)))errors.push(m.text())})
+   p.on('response',r=>{if(r.status()>=400)errors.push(r.url()+':'+r.status())})
+   await ctx.route('**/*',async route=>{
+    const url=route.request().url()
+    if(url.startsWith(base))return route.continue()
+    if(url.startsWith('https://player.bilibili.com/'))players.push(url)
+    return route.fulfill({status:200,body:'',contentType:'text/html'})
+   })
+   const at=s=>p.locator(s).first()
+   const click=s=>at(s).click()
+   const goto=async target=>{
+    await p.evaluate(h=>{location.hash=h},target)
+    await p.waitForFunction(h=>location.hash==='#'+h,target)
+    await p.waitForTimeout(160)
+    assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),width+' overflow '+target)
+   }
+   await p.goto(base+'#people')
+   await at('[data-node]').waitFor()
+   if(width>760)await click('#fold')
+   assert.equal(await p.locator('[data-node]').count(),36)
+   await click('[data-category="家人"]')
+   assert.equal(await p.locator('.personRow').count(),3)
+   await click('[data-node=pmom]')
+   assert.match(await at('#mapInfo').innerText(),/满妈/)
+   assert(await p.locator('line.hot').count()>1)
+   await click('[data-scale=".2"]');await click('[data-scale="0"]')
+   await at('[data-filter=mode]').selectOption({index:1})
+   assert.equal(await p.locator('.map').count(),0)
+   await goto('lexicon')
+   await click('#find')
+   await at('#query').fill('三苏寺')
+   await at('#matches [href="#item/lsansu"]').waitFor()
+   await p.keyboard.press('Escape')
+   await at('[data-flip]').press('Enter')
+   assert.equal(await at('[data-flip]').getAttribute('aria-pressed'),'true')
+   await click('[data-all-flips="1"]')
+   assert.equal(await p.locator('[data-flip][aria-pressed=true]').count(),42)
+   await click('[data-all-flips="0"]')
+   await at('[data-filter=q]').fill('三苏')
+   assert.equal(await p.locator('.lexCard').count(),1)
+   await click('[data-act=star]')
+   await click('[data-act=note]')
+   await at('#notes textarea').fill('仅保存在本机')
+   await click('#notes button')
+   await goto('mine/star')
+   assert.equal(await p.locator('.lexCard').count(),1)
+   assert.match(await at('.mynote').innerText(),/仅保存在本机/)
+   await goto('stories')
+   await click('[data-category="游戏与联动"]')
+   await at('[data-filter=sort]').selectOption({index:2})
+   assert(await p.locator('.storyRow').count()>2)
+   await goto('songs')
+   await at('[data-filter=q]').fill('周传雄')
+   assert.match(await at('.song').innerText(),/冬天的秘密/)
+   await at('[data-filter=q]').fill('小幸运')
+   const part=at('[data-preview][data-part="33"]')
+   await part.waitFor()
+   assert.equal(players.length,0)
+   await part.click()
+   await at('iframe.tinyPlayer').waitFor()
+   const url=new URL(await at('iframe').getAttribute('src'))
+   assert.equal(url.searchParams.get('p'),'33')
+   assert.equal(url.searchParams.get('autoplay'),'0')
+   assert.match(await at('#panel a').getAttribute('href'),/\?p=33/)
+   await click('#panel [data-close]')
+   await p.waitForSelector('iframe',{state:'detached'})
+   await click('[data-act=selected]')
+   await goto('mine/selected')
+   await click('[data-share]')
+   const shared=await at('#panel textarea').inputValue()
+   assert(shared.includes('#share/s')&&!shared.includes('仅保存在本机'))
+   await p.keyboard.press('Escape')
+   assert.equal(await p.locator('.song').count(),1)
+   await goto('home');await click('[data-lottery]')
+   await at('#pref').selectOption('6')
+   await click('#shake')
+   assert.match(await at('#ticket').innerText(),/十分钟/)
+   await click('[data-keep]');await click('#shake')
+   await click('#panel [data-close]')
+   await goto('mine/pin')
+   await at('[data-actions^="c"]').waitFor()
+   assert(await p.locator('.earned').count()>=3)
+   const [download]=await Promise.all([p.waitForEvent('download'),click('[data-poster]')])
+   const path='.qa/poster-'+width+'.png'
+   await download.saveAs(path)
+   const png=fs.readFileSync(path)
+   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[900,1600])
+   await goto('books');await at('[data-filter=related]').selectOption('no');await click('[data-related="b0-0-4"]')
+   assert.match(await at('#panel a[href*="issues/new"]').getAttribute('href'),/b0-0-4/)
+   await p.keyboard.press('Escape')
+   for(const theme of ['day','night']){
+    if(await at('html').getAttribute('data-theme')!==theme)await click('#night')
+    for(const hash of ['people','lexicon','stories','songs','mine','item/lhi','item/e250','item/t51','item/proom','item/gwolf','year/9','events','home']){
+     await goto(hash)
+     if(['people','lexicon','songs'].includes(hash))await p.screenshot({path:'.qa/'+hash+'-'+width+'-'+theme+'.jpg',quality:80})
+    }
+   }
+   await p.waitForFunction(()=>navigator.serviceWorker.controller!==null)
+   if(width===390){
+    await click('#manquToggle');await at('#manquActor').waitFor()
+    await goto('lexicon');await at('#mqBubble').waitFor()
+    await at('#manquActor').click({button:'right'});await click('[data-mq=talk]')
+    await goto('songs');assert(await at('#mqBubble').isHidden())
+    await click('#manquToggle')
+    await goto('mine')
+    await ctx.setOffline(true)
+    await p.reload({waitUntil:'domcontentloaded'})
+    await at('.stampWall').waitFor()
+    await ctx.setOffline(false)
+   }
+   assert.equal(players.length,1)
+   assert.deepEqual(errors,[])
+   console.log('PASS',width,height,base,'day/night, graph, cards, songs, player mock, lottery, stamps, PNG, issues, PWA, no page overflow, errors',errors)
+   await ctx.close()
+  }
+ }finally{await browser.close()}
+}

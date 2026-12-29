@@ -1,3 +1,4 @@
+import {playerButton} from '../player.js'
 import {db,get,clip,event} from '../data.js'
 import {h,link,go,icon,mark,num,bv,dur} from '../ui.js'
 import {timeLinks} from '../moments.js'
@@ -12,7 +13,7 @@ function videoLink(id,title,part){
  const c=clip(id)
  if(!c)return ''
  const label=part?'P'+part+' '+title:title+(c.dur_sec?' · '+dur(c.dur_sec):'')
- return link(bv(id)+(part?'?p='+part:''),label,'chip')
+ return `<span class="playPair">${link(bv(id)+(part?'?p='+part:''),label,'chip')}${playerButton(id,part)}</span>`
 }
 export function stepView(step){
  const sources=[]
@@ -32,7 +33,7 @@ export function stepView(step){
   }
  }
  const videos=(step.videos||[]).map(v=>videoLink(...v)).join('')
- const points=(step.questions||[]).map(n=>timeLinks('q'+n)).join('')+(step.estimate?timeLinks('t'+step.estimate):'')
+ const points=(step.questions||[]).map(n=>timeLinks('q'+n)).join('')+(step.estimates||[step.estimate]).filter(Boolean).map(n=>timeLinks('t'+n)).join('')
  const stamp=step.label?`<b class="stepLabel">${h(step.label)}</b>`:`<time datetime="2026-${step.day}">${step.day.replace('-','.')}</time>`
  return `<li>${stamp}
   <div><h3>${h(step.name)}</h3><p>${h(step.body)}</p>
@@ -40,7 +41,7 @@ export function stepView(step){
   ${sources.length?`<div class="row footnotes">${sources.join('')}</div>`:''}</div></li>`
 }
 export function storyRow(s,q=''){
- return `<div class="storyRow"><time datetime="${s.date}">${s.date.slice(5).replace('-','.')}</time>
+ return `<div class="storyRow"><time datetime="${s.date}">${s.date.slice(5).replace('-','.')}<small>${h(s.group)}</small></time>
   <div><h2><a href="#item/${s.key}">${mark(s.title,q)} →</a></h2><p>${mark(s.summary,q)}</p></div>
   ${videoLink(s.lead,s.leadText)}</div>`
 }

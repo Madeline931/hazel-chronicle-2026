@@ -1,0 +1,72 @@
+.quick,.categories{margin:18px 0;gap:16px}
+.quick a{padding:6px 10px}
+.categories .chip[aria-pressed=true]{background:var(--green);color:var(--sheet)}
+.previewVideo{font-size:13px}
+.playPair{display:inline-flex;flex-wrap:wrap;gap:5px;align-items:center;max-width:100%}
+.storyRow .playPair{max-width:230px;justify-content:flex-end}
+.storyRow time small{display:block;font-size:11px;letter-spacing:0}
+.tinyPlayer{display:block;width:100%;border:0;aspect-ratio:16/9}
+.map{padding:14px 20px;margin:12px 0}
+.mapScroll{max-height:600px;overflow:auto;overscroll-behavior-x:contain;cursor:grab;background:radial-gradient(var(--line) 1px,transparent 1px) center/18px 18px}
+.mapScroll svg{display:block;margin:auto;user-select:none;max-width:none}
+.mapHint{display:none}
+.mapScroll:active{cursor:grabbing}
+.tone0{--tone:var(--green)}
+.tone1{--tone:var(--red)}
+.tone2{--tone:#4479c4}
+.tone3{--tone:#9766be}
+.tone4{--tone:#b77926}
+[data-theme=night] .tone2{--tone:#99bdff}
+[data-theme=night] .tone3{--tone:#dcb8ff}
+[data-theme=night] .tone4{--tone:#ffd289}
+.map line{stroke:var(--tone,var(--muted));stroke-width:1.6;opacity:.42}
+.map line.cross{stroke-dasharray:4 5;opacity:.28}
+.map line.hot{stroke:var(--red);stroke-width:3;opacity:1}
+.map g{cursor:pointer}
+.map rect{fill:var(--sheet);stroke:var(--tone);stroke-width:1.6}
+.map text{fill:var(--ink);font:bold 15px var(--font);text-anchor:middle}
+.map .hub{cursor:default}
+.hub circle,.map g[aria-pressed=true] rect{fill:var(--green);stroke:var(--sheet);stroke-width:4}
+.hub text,.map g[aria-pressed=true] text{fill:var(--sheet);font-size:16px}
+.map .dim,.map .chosen g[data-node]:not(.near){opacity:.2}
+.map .dim{pointer-events:none}
+.map .chosen line:not(.hot){opacity:.08}
+.map .near:not(.dim) rect{stroke-width:3}
+.legend span{color:var(--tone);font-size:13px}
+.map .legend>:first-child{margin-right:0}
+.map .legend small{margin-left:auto}
+#mapInfo{margin-top:10px;padding:12px 16px;border-radius:12px;background:var(--mint);min-height:82px}
+#mapInfo p{margin:3px 0}
+.lexGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:14px;align-items:start}
+.lexCard,.song,.stampWall{padding:18px;margin:14px 0;min-width:0}
+.lexGrid .lexCard{margin:0}
+.flip{display:block;width:100%;padding:0;perspective:1000px;color:var(--ink);font-weight:400}
+.leaf{display:grid;transform-style:preserve-3d;transition:transform .4s}
+.front,.back{grid-area:1/1;display:flex;flex-direction:column;justify-content:center;gap:8px;min-height:178px;padding:15px;backface-visibility:hidden;border-radius:12px;border:1px dashed var(--line);background:var(--mint)}
+.front strong{font-size:24px;color:var(--green)}
+.back{transform:rotateY(180deg);background:var(--note);color:var(--ink);text-align:left}
+.flip[aria-pressed=true] .leaf{transform:rotateY(180deg)}
+.flip[aria-pressed=true] .front,.flip[aria-pressed=false] .back{visibility:hidden;transition:visibility .2s}
+.lexRefs{padding:10px 0;font-size:13px}
+.lexCard .actions{margin:0}
+.song h3{font-size:21px;margin:4px 0}
+.song .tags{margin-top:8px}
+.stamps{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:12px}
+.stamps>div{display:grid;justify-items:center;text-align:center;gap:5px;color:var(--muted)}
+.stamps b{border:2px dashed var(--line);border-radius:50%;display:grid;place-items:center;width:75px;height:75px;transform:rotate(-6deg)}
+.stamps .earned b{background:var(--mint);color:var(--green);border:4px double}
+.stamps .earned:nth-child(3n) b{background:var(--note);color:var(--red);transform:rotate(6deg)}
+#ticket{background:var(--mint);margin:20px 0;padding:20px;border-radius:12px}
+.slip{animation:shake .42s ease-out}
+@keyframes shake{0%{opacity:.3;transform:rotate(-6deg) scale(.93)}40%{transform:rotate(4deg)}70%{transform:rotate(-2deg)}}
+#mqBubble{position:fixed;pointer-events:auto;max-width:204px;border:1px solid var(--line);background:var(--sheet);color:var(--green);font-size:13px;box-shadow:0 4px 14px #1825161c;transition:opacity .3s}
+#manquMenu{max-height:75vh;overflow:auto}
+@media(max-width:760px){
+ .map,.lexCard,.song,.stampWall{padding:12px}
+ .storyRow .playPair{grid-column:2;justify-content:flex-start;max-width:100%}
+ .mapScroll{max-height:410px}
+ .mapHint{display:block}
+ .quick,.categories{gap:6px}
+ .stamps{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(prefers-reduced-motion:reduce){.leaf,.slip,#mqBubble,.front,.back{transition:none!important;animation:none!important}}

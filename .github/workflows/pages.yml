@@ -36,6 +36,9 @@ jobs:
           node scripts/check_people.mjs
           node scripts/check_year.mjs
           node scripts/check_site.mjs
+          node scripts/check_lexicon.mjs
+          node scripts/check_songs.mjs
+          node scripts/check_next.mjs
   deploy:
     needs: validate
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
@@ -55,7 +58,7 @@ jobs:
       - name: Stage static site bundle
         run: |
           mkdir -p _site
-          cp index.html .nojekyll _site/
+          cp index.html manifest.webmanifest sw.js .nojekyll _site/
           cp -r assets css js data vendor _site/
       - name: Setup Pages
         uses: actions/configure-pages@v5

@@ -1,6 +1,6 @@
 const http=require('node:http'),fs=require('node:fs'),path=require('node:path')
 const root=path.resolve(__dirname,'..')
-const types={'.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'}
+const types={'.webmanifest':'application/manifest+json','.js':'text/javascript','.css':'text/css','.html':'text/html','.json':'application/json','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg'}
 const prefix=process.argv.includes('--test')?'/hazel/':'/'
 const port=prefix==='/'?39626:39627
 http.createServer((req,res)=>{

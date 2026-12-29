@@ -1,3 +1,7 @@
+import {openPlayer} from './player.js'
+import {flipCards} from './views/lexicon.js'
+import {downloadPoster,record} from './achievements.js'
+import {lottery} from './lottery.js'
 import {init,db,get} from './data.js'
 import {state,subscribe,load,restore,patch,item,validate} from './store.js'
 import {icon,$,all,h,img,heading,dialog,copy,toast} from './ui.js'
@@ -22,12 +26,12 @@ function theme(n){
  $('#night').title=n==='night'?'清新日间':'夜读模式'
 }
 function render(same=false){
- const active=({arc:'events',arcs:'events',year:'events',day:'events',books:'trivia',photos:'trivia',stories:'trivia',people:'trivia',review:'quiz',share:'mine',
- item:({e:'events',c:'clips',t:'trivia',b:'trivia',g:'trivia',p:'trivia',q:'quiz'})[arg[0]]})[name]||name
+ const active=({arc:'events',arcs:'events',year:'events',day:'events',books:'trivia',photos:'trivia',stories:'trivia',people:'trivia',lexicon:'trivia',songs:'clips',review:'quiz',share:'mine',
+ item:({e:'events',c:'clips',t:'trivia',b:'trivia',g:'trivia',p:'trivia',l:'trivia',s:'clips',q:'quiz'})[arg[0]]})[name]||name
  all('nav a').forEach(a=>a.classList.toggle('active',a.hash==='#'+active))
  $('nav .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
- const storyTitle=name==='stories'?'经典梗百科':name==='people'?'人物关系档案':name==='item'&&/^[gp]/.test(arg)?get(arg)?.title:''
- document.title=compact(name==='year'?'年度回忆录':storyTitle||pages[active]?.[1]||'风纪手账')+'·灰泽满Hazel2026'
+ const storyTitle=name==='lexicon'?'满语词典':name==='songs'?'满歌单':name==='stories'?'经典梗百科':name==='people'?'人物关系档案':name==='item'&&/^[gpls]/.test(arg)?get(arg)?.title:''
+ document.title=compact(name==='year'?'年度回忆录':storyTitle||pages[active]?.[1]||'风纪手账')+'·灰泽满Hazel'+db.edition.year
  main.innerHTML=name==='home'?home():name==='stats'?heading('年度数据','249 个开播日 · 753.6 小时已知录像 · 按快照统计',10)+stats():name==='quiz'?quiz():catalog(name,arg,same)
  if(!main.innerHTML)main.innerHTML='<a href="#home">返回首页</a>'
  list(arg)
@@ -35,6 +39,7 @@ function render(same=false){
 function route(){
  panel.close();light.close();$('#tip').hidden=true
  ;[name,arg='']=(location.hash.slice(1)||'home').split('/')
+ manquReact('route')
  if(name==='year'){
   if(!$('.yearIndex'))render()
   readMonth(arg)
@@ -76,7 +81,7 @@ async function importBackup(file){
  }catch(err){toast('无法导入，请检查备份格式。原数据已保留。')}
 }
 function share(){
- const keys=Object.keys(state.items).filter(k=>state.items[k].selected&&'ec'.includes(k[0]))
+ const keys=Object.keys(state.items).filter(k=>state.items[k].selected&&'ecs'.includes(k[0]))
  if(!keys.length){toast('先点场次或切片卡片的「片单」按钮');return}
  const url=new URL(location.href)
  url.search=''
@@ -137,7 +142,12 @@ function click(e){
  }
  if('slide'in d)photo(pos+Number(d.slide))
  if('zoom'in d)magnify(+d.zoom)
- if('page'in d)filter(el,arg)
+ if('preview'in d)openPlayer(d)
+ if('lottery'in d)lottery(()=>{react('right');manquReact('lottery')})
+ if('poster'in d)downloadPoster()
+ if('flip'in d){flipCards('[data-flip="'+d.flip+'"]');record('lex')}
+ if('allFlips'in d){flipCards('[data-flip]',d.allFlips==='1');if(d.allFlips==='1')record('lex')}
+ if('page'in d||'category'in d)filter(el,arg)
  if('reset'in d){
   if(name==='events'&&arg){arg='';history.replaceState(null,'','#events')}
   render()
@@ -147,7 +157,7 @@ function click(e){
   if(p==='note')return edit(k)
   const value=!item(k)[p]
   patch(k,{[p]:value})
-  if(value&&['star','seen'].includes(p)){react(p);manquReact(p)}
+  if(value&&['star','seen'].includes(p)){react(p==='seen'&&k[0]==='c'?'right':p);manquReact(p)}
   if(p==='selected')toast(value?'已加入分享片单':'已从片单移除')
  }
  if(el.matches('[data-test],[data-quit],[data-next],[data-score],[data-answer]')){
@@ -202,11 +212,16 @@ function bind(){
 try{
  formatPage(document.body)
  await init();index()
+ $('.brand').title=db.edition.year+'年风纪手账'
+ $('#asOf').textContent=db.edition.asOf
  try{load()}catch{toast('当前浏览器无法读取已存手账')}
  $('nav').innerHTML=Object.entries(pages).map(([key,[i,t]])=>`<a href="#${key}">${icon(i)}${t}</a>`).join('')
  $('#find').innerHTML=icon('search')
  theme(document.documentElement.dataset.theme)
  bind();route();subscribe(sync);mascot()
+ if(globalThis.isSecureContext&&'serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{})
+ }
  // Defer optional work until the first view is on screen. User actions can start it earlier.
  const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:1400}):setTimeout(fn,100)
  requestAnimationFrame(()=>requestAnimationFrame(()=>idle(prepareSearch)))

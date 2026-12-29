@@ -16,7 +16,7 @@ export function validate(data){
   if(!next.wrong.includes(n))next.wrong.push(n)
  }
  for(const [k,v] of Object.entries(data.items)){
-  if(!get(k)||!['e','c','t','q','g','p'].includes(k[0])||!v||typeof v!=='object'||Array.isArray(v))throw Error('无效条目')
+  if(!get(k)||!['e','c','t','q','g','p','l','s'].includes(k[0])||!v||typeof v!=='object'||Array.isArray(v))throw Error('无效条目')
   for(const [prop,val] of Object.entries(v)){
    if(['tags','note'].includes(prop)?typeof val!=='string':(!['star','pin','seen','selected'].includes(prop)||typeof val!=='boolean'))throw Error('条目格式有误')
   }
@@ -46,5 +46,5 @@ export function mistake(n,wrong){
  if(wrong)set.add(n);else set.delete(n)
  restore({...state,wrong:[...set]})
 }
-window.addEventListener('storage',e=>{if(e.key===key||e.key===null)load()})
+globalThis.window?.addEventListener('storage',e=>{if(e.key===key||e.key===null)load()})
 

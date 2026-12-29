@@ -1,3 +1,5 @@
+import {lexCard} from './views/lexicon.js'
+import {songCard} from './views/songs.js'
 import {relations} from './relations.js'
 import {moments,timeLinks} from './moments.js'
 import {topics} from './topics.js'
@@ -8,7 +10,7 @@ import {item,done} from './store.js'
 import {h,icon,img,num,link,bv,dur,hours,views,go,mark} from './ui.js'
 export const progress=(n,total)=>`<progress max="${total}" value="${n}" aria-label="已看 ${n} / ${total}"></progress>`
 export function actions(k){
- const v=item(k),keys=['star','pin',...(k[0]==='e'?['seen']:[]),'note',...('ec'.includes(k[0])?['selected']:[])]
+ const v=item(k),keys=['star','pin',...('ec'.includes(k[0])?['seen']:[]),'note',...('ecs'.includes(k[0])?['selected']:[])]
  const labels={star:'收藏',pin:'待补档',seen:'已看完',note:'笔记',selected:'片单'}
  const noteBlock=(v.note||v.tags)?`<div class="mynote">${v.tags?`<div class="tags">${v.tags.split(/[、,，\s]+/).filter(Boolean).map(t=>`<small class="chip">#${h(t)}</small>`).join('')}</div>`:''}${v.note?`<p><b>📝 私人笔记：</b>${h(v.note)}</p>`:''}</div>`:''
  return `<div class="actions-wrap" data-actions="${k}">${noteBlock}<div class="actions">${keys.map(p=>`<button data-act="${p}" aria-pressed="${!!(v[p]||(p==='note'&&v.tags))}" title="${p==='selected'?'加入或移出分享片单':labels[p]}">${icon(({seen:'check',note:'edit',selected:'list'})[p]||p)}${labels[p]}</button>`).join('')}</div></div>`
@@ -25,6 +27,8 @@ export function card(x,open=false,q=''){
  const k=x.key
  if(k[0]==='p')return `<article class="paper story">${open?personView(x):personRow(x,q)}${actions(k)}</article>`
  if(k[0]==='g')return `<article class="paper story">${open?storyView(x):storyRow(x,q)}${actions(k)}</article>`
+ if(k[0]==='l')return lexCard(x,actions,open)
+ if(k[0]==='s')return songCard(x,actions,q)
  if(k[0]==='e')return `<article class="paper entry"><details ${open?'open':''}><summary><span class="date">${x.date.slice(5).replace('-','.')} <small>${h(x.slot)}</small></span>
  <span class="grow"><small>${num(x.id)}　${x.source}　/　${x.kind}</small><strong>${mark(x.title,q)}</strong>${topics(x)?`<small>切片话题 · ${mark(topics(x),q)}</small>`:''}</span><span class="minor">${dur(x.sec)} ${icon('down')}</span></summary>
  <div class="body"><div class="row">${x.url?link(x.url,'播放主本 · '+x.BV,'primary'):'未找到整场录像'}<small>${h(x.author)} · ${views(x.views)}</small></div>

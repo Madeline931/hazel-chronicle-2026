@@ -1,0 +1,24 @@
+name: 功能建议
+description: 推荐新梗、人物或功能
+title: "[功能建议] "
+body:
+  - type: markdown
+    attributes:
+      value: 请隐去私人信息和普通发帖人的昵称。
+  - type: input
+    id: item
+    attributes:
+      label: 条目编号或站内链接
+      placeholder: 如e250、b0-0-4
+  - type: textarea
+    id: details
+    attributes:
+      label: 功能建议
+      description: 想添加什么？从哪个页面进入，能帮你解决什么问题？
+    validations:
+      required: true
+  - type: textarea
+    id: source
+    attributes:
+      label: 可公开核对的资料
+      description: 请附BV号、分P、时间点或贴吧楼号。

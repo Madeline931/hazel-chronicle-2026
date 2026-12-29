@@ -1,3 +1,4 @@
+import {rank,record,wall} from '../achievements.js'
 import {db,get} from '../data.js'
 import {state,mistake} from '../store.js'
 import {h,heading,go,copy,icon,num} from '../ui.js'
@@ -31,7 +32,7 @@ export function play(btn){
   mistake(x.id,!correct)
   react(correct?'right':'wrong')
   manquReact(correct?'right':'wrong')
- }else if(a.next!==undefined){game.i++;next()}
+ }else if(a.next!==undefined){game.i++;next();if(game.i===game.list.length)record('best',Math.round(game.ok/game.list.length*100))}
  else if(a.score!==undefined)copy(game.text)
  else if(a.quit!==undefined)game=null
 }
@@ -40,9 +41,9 @@ export function quiz(){
  if(!game)return intro+`<div class="grid modes">${[['10','随机速测','10 题'],['20','进阶挑战','20 题'],['120','全通马拉松','120 题'],['wrong','错题重练',state.wrong.length+' 题']].map(([k,t,n])=>`<button class="paper" data-test="${k}" ${k==='wrong'&&!state.wrong.length?'disabled':''}><small>${n}</small><h2>${t} ${icon('arrow')}</h2></button>`).join('')}</div><a class="primary" href="#review">题库总览 · 背题模式</a>`
  const {list,i,ok,choice,options}=game,x=list[i],n=list.length
  if(!x){
-  const p=Math.round(ok/n*100),title=p>=95?'风纪手账活字典':p>=80?'老资历紫字':p>=50?'野生绿冻':'路过白字'
+  const p=Math.round(ok/n*100),title=rank(p)
   game.text=`我的灰泽满绿冻浓度是${p}%！答对${ok}/${n}题，获得「${title}」。${location.href}`
-  return intro+`<section class="paper grade"><small>高一八班 · 绿冻浓度鉴定</small><h1>${title}</h1><h2>${p}%　·　${ok} / ${n}</h2><button class="primary" data-score>复制战绩</button> <button data-quit>再测一次</button></section>`
+  return intro+`<section class="paper grade"><small>高一八班 · 绿冻浓度鉴定</small><h1>${title}</h1><h2>${p}%　·　${ok} / ${n}</h2><button class="primary" data-score>复制战绩</button> <button data-quit>再测一次</button></section>`+wall()
  }
  const locked=choice!==null
  return intro+`<section class="paper test"><div class="row between"><b>第 ${i+1} / ${n} 题</b><button data-quit>结束本轮</button></div>${progress(i+Number(locked),n)}

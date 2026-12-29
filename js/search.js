@@ -1,3 +1,4 @@
+import {contribute} from './community.js'
 import {buildRelations,relations,sourceText} from './relations.js'
 import {buildMoments,moments,timeLinks} from './moments.js'
 import {topics as clipTopics} from './topics.js'
@@ -9,7 +10,7 @@ import {h,$,icon,dialog,mark,num,link,bv} from './ui.js'
 import {react} from './live2d-mascot.js'
 import {manquReact} from './manqu-pet.js'
 import {chapters} from './year.js'
-const names={g:'经典梗百科',p:'人物档案',e:'直播编年',c:'切片与投稿',t:'贴吧冷知识',q:'Quiz题库',b:'宝宝文学',y:'年度回忆录'}
+const names={l:'满语词典',s:'满歌单',g:'经典梗百科',p:'人物档案',e:'直播编年',c:'切片与投稿',t:'贴吧冷知识',q:'Quiz题库',b:'宝宝文学',y:'年度回忆录'}
 const norm=s=>s.toLowerCase().replace(/[\s，。？！、：“”《》·（）【】#_\-]/g,'')
 let entries=[],last='',matches={}
 export function index(){
@@ -21,14 +22,14 @@ export function prepareSearch(){
  if(entries.length)return
  entries=[...records.values()].map(x=>{
   const group=x.key[0]
-  const label=({p:x.title,g:x.title,e:x.date+' '+num(x.id),c:x.author,t:'#'+x.id+' 楼',q:'Q'+x.id,b:x.v?'投稿版':'原版'})[group]
+  const label=({l:x.title,s:x.title,p:x.title,g:x.title,e:x.date+' '+num(x.id),c:x.author,t:'#'+x.id+' 楼',q:'Q'+x.id,b:x.v?'投稿版':'原版'})[group]
   if(group==='g'||group==='p'){
    const text=x.summary+' · '+(group==='g'?storyText(x):personText(x))
    return {key:x.key,label,group,text,body:[label,text].map(norm).join(' '),lead:[label,...x.aliases].map(norm).join(' ')}
   }
   const topics=group==='e'?[clipTopics(x),...moments(x.key).map(a=>a.topic)].filter(Boolean).join('、'):''
   const summary=x.summary==='杂谈，已定位的话题见右栏'?'':x.summary
-  const text=[x.title,...(x.images||[]).map(a=>a[1]),summary,x.tieba,topics,x.original,x.BV,x.topic,x.answer,x.author,x.kind,x.cat,x.tags?.join(' '),x.group,x.pubdate,x.note,
+  const text=[x.title,...(x.images||[]).map(a=>a[1]),summary,x.tieba,topics,x.hint,x.original,x.BV,x.topic,x.answer,x.author,x.kind,x.cat,x.tags?.join(' '),x.group,x.pubdate,x.note,
    ...Object.entries(db.arcs).filter(([,a])=>group==='e'&&a.includes(x.id)).map(([s])=>s)].filter(Boolean).join(' · ')
   return {key:x.key,label,group,text,body:norm(label+' '+text),lead:norm(x.title)}
  })
@@ -51,7 +52,7 @@ function distance(text,term){
 }
 export function find(q){
  const words=q.toLowerCase().split(/\s+/).map(norm).filter(Boolean)
- const result={g:[],p:[],e:[],c:[],t:[],q:[],b:[],y:[]}
+ const result={g:[],p:[],e:[],c:[],t:[],q:[],b:[],l:[],s:[],y:[]}
  if(!words.length)return result
  prepareSearch()
  for(const x of entries){
@@ -128,5 +129,5 @@ export function related(k){
   !groups?'档案里暂未定位到这句话的对应素材。':note||'以下素材涉及句中的部分内容。点击条目可查看原文和上下文。'
  const extra=reverse?'':`<h3>继续全站搜索</h3><div class="tags">${chips(terms)}<button data-query="">自定义关键词 ${icon('search')}</button></div>`
  const play=!reverse&&moments(k).length?'<h3>按时间回看</h3>'+timeLinks(k):''
- dialog(reverse?'相关句子':'关联素材',`<blockquote>${h(x.title)}</blockquote>${storyLinks(k)}<p>${h(hint)}</p>${play}<div id="matches">${groups}</div>${extra}`,'drawer')
+ dialog(reverse?'相关句子':'关联素材',`<blockquote>${h(x.title)}</blockquote>${storyLinks(k)}<p>${h(hint)}</p>${play}<div id="matches">${groups}</div>${extra}${!reverse&&!groups?contribute(x):''}`,'drawer')
 }

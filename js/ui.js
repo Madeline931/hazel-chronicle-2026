@@ -1,3 +1,4 @@
+import {defaultYear} from './year.js'
 const paths={
  home:'M3 10L12 3l9 7v10h-6v-7H9v7H3z',
  calendar:'M4 5h16v16H4zM8 3v4m8-4v4M4 10h16m-12 5h2m4 0h2',
@@ -36,7 +37,7 @@ export const bv=id=>'https://www.bilibili.com/video/'+id+'/'
 export const link=(url,label,cl='')=>`<a class="${cl}" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`
 export const pick=a=>a[Math.floor(Math.random()*a.length)]
 export const img=(src,alt='',cls='',eager=false)=>`<img ${cls==='heroFigure'?'fetchpriority="high"':eager?'':'loading="lazy"'} decoding="async" src="./assets/${h(src)}" alt="${h(alt)}" class="${cls}">`
-export const heading=(title,desc,n)=>`<section class="heading paper"><div><small>高一八班　 /　 2026</small><h1>${h(title)}</h1><span>${h(desc)}</span></div>${img('outfits/'+n+'.webp')}</section>`
+export const heading=(title,desc,n)=>`<section class="heading paper"><div><small>高一八班　 /　 ${defaultYear}</small><h1>${h(title)}</h1><span>${h(desc)}</span></div>${img('outfits/'+n+'.webp')}</section>`
 export function toast(s){
  const el=$('#toast');el.textContent=s;el.hidden=false
  clearTimeout(el.timer);el.timer=setTimeout(()=>el.hidden=true,2600)

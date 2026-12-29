@@ -12,6 +12,7 @@ class LocalServer(ThreadingHTTPServer):
 class Handler(SimpleHTTPRequestHandler):
     extensions_map = {
         **SimpleHTTPRequestHandler.extensions_map,
+        '.webmanifest': 'application/manifest+json',
         '.js': 'text/javascript; charset=utf-8',
         '.mjs': 'text/javascript; charset=utf-8',
         '.css': 'text/css; charset=utf-8',

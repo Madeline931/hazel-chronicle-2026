@@ -1,17 +1,30 @@
 import {stories,references} from './stories.js'
 import {people} from './people.js'
+import {lexicon} from './lexicon.js'
+import {buildSongs} from './songs.js'
 export const db={},records=new Map()
-export async function init(){
+import {edition,defaultYear} from './year.js'
+export async function readYear(year=defaultYear){
+ const spec=edition(year)
+ const snapshot={edition:spec}
  await Promise.all(['events','clips','trivia','quiz','bbhzm','arcs','meta'].map(async name=>{
-  const r=await fetch('./data/'+name+'.json')
+  const r=await fetch(spec.base+name+'.json')
   if(!r.ok)throw Error(name+' 数据读取失败')
-  db[name]=await r.json()
+  snapshot[name]=await r.json()
  }))
+ if(!snapshot.events.every(e=>e.date.startsWith(year+'-')))throw Error('场次年份与档案不符')
+ return snapshot
+}
+export async function init(){
+ Object.assign(db,await readYear())
+ records.clear()
  db.videos=[...db.clips,...db.meta.official.filter(x=>!db.clips.some(c=>c.BV===x.BV))]
  db.lines=db.bbhzm.flatMap((groups,v)=>groups.flatMap((g,i)=>g.lines.map((title,j)=>({title,v,group:g.name,id:[v,i,j].join('-')}))))
  db.stories=stories
  db.people=people
- for(const [type,list] of Object.entries({e:db.events,c:db.videos,t:db.trivia,q:db.quiz,b:db.lines,g:db.stories,p:db.people})){
+ db.lexicon=lexicon
+ db.songs=buildSongs(db)
+ for(const [type,list] of Object.entries({e:db.events,c:db.videos,t:db.trivia,q:db.quiz,b:db.lines,g:db.stories,p:db.people,l:lexicon,s:db.songs})){
   for(const x of list){
    x.key=type+(type==='c'?x.BV:x.id)
    records.set(x.key,x)

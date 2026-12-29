@@ -85,3 +85,18 @@ export const chapters=[
   video:'BV1y42Ez8En7',watch:'认识电子绿冻',extra:['geve','平安夜的2%']
  }
 ]
+
+// Register a year only after its own snapshots and chapters have been verified.
+export const defaultYear=2026
+export const editions=new Map([
+ [2026,{year:2026,base:'./data/',asOf:'2026.12.29',chapters,subtitle:'从“放学等我”到十万粉歌回'}]
+])
+export function edition(year=defaultYear){
+ const spec=editions.get(year)
+ if(!spec)throw Error('该年度尚未收录')
+ return spec
+}
+export function calendar(year=defaultYear){
+ const jan=Date.UTC(year,0,1)
+ return {length:(Date.UTC(year+1,0,1)-jan)/86400000,offset:(new Date(jan).getUTCDay()+6)%7}
+}

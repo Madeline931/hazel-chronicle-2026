@@ -1,3 +1,4 @@
+import {record} from './achievements.js'
 // Manqu (满区) v3 HD Remaster web companion — pure ES module, zero external deps.
 const CELL_WIDTH = 192
 const CELL_HEIGHT = 208
@@ -109,6 +110,15 @@ function directionFor(dx, dy){
  return {index, row: index < COLUMNS ? 9 : 10, frame: index % COLUMNS}
 }
 
+const pageLines={
+ 'item/gtaihang':'是háng，记住了吗？',
+ 'item/gqingming':'这一页别忘了对照时间线。',
+ 'item/geve':'抽中2%的那一晚！',
+ lexicon:'先猜一遍，再翻卡。',
+ songs:'耳机分你一只。',
+ quiz:'抢答之前再想一秒！',
+ year:'从哪一个月读起？'
+}
 export function manquReact(action){
  api?.react(action)
 }
@@ -183,7 +193,30 @@ async function createPet(){
  const menu = document.createElement('div')
  menu.id = 'manquMenu'
  menu.hidden = true
- stage.append(actor, menu)
+ const bubble=document.createElement('button')
+ bubble.id='mqBubble'
+ bubble.hidden=true
+ bubble.onclick=()=>{bubble.hidden=true}
+ bubble.title='关闭这条气泡'
+ stage.append(actor,menu,bubble)
+ let talk=true,fade
+ try{talk=localStorage.getItem('hazel.manqu.talk')!=='0'}catch{}
+ function say(text){
+  if(!text||!talk||!visible||!menu.hidden||document.querySelector('#speech:not([hidden])'))return
+  clearTimeout(fade)
+  const r=actor.getBoundingClientRect()
+  bubble.textContent=text+' ×'
+  bubble.hidden=false
+  bubble.style.opacity='1'
+  bubble.style.left=Math.max(8,Math.min(innerWidth-bubble.offsetWidth-12,r.left))+'px'
+  bubble.style.top=Math.max(8,r.top-bubble.offsetHeight-8)+'px'
+  fade=setTimeout(()=>{bubble.style.opacity='0';fade=setTimeout(()=>bubble.hidden=true,330)},3300)
+ }
+ function sayPage(){
+  const key=location.hash.slice(1)
+  bubble.hidden=true
+  say(pageLines[key]||pageLines[key.split('/')[0]])
+ }
 
  const ctx = canvas.getContext('2d')
  if(ctx){ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high'}
@@ -571,6 +604,7 @@ async function createPet(){
   lvdongActive = !lvdongActive
   try{localStorage.setItem(STORE_LVDONG, lvdongActive ? '1' : '0')}catch{}
   if(lvdongActive){
+   record('jelly')
    lvdongStartAt = now; lvdongDismissUntil = 0; lvdongHappyUntil = now + 950; lvdongCurX = null; lvdongCurY = null
    spawnParticles('heart', 4); spawnParticles('star', 3)
   }else{
@@ -583,6 +617,7 @@ async function createPet(){
   if(!visible || dragActive || reducedMotion)return
   const maxX = maxTrackX()
   if(maxX < 60)return
+  record('walk')
   resetIdleTimer(); sweatUntil = 0; winkUntil = 0; transientState = null; lookDir = null
   const goLeft = posX > maxX * 0.5
   wanderTargetX = goLeft ? Math.max(12, Math.random() * maxX * 0.35) : Math.min(maxX - 8, maxX * (0.65 + Math.random() * 0.35))
@@ -608,6 +643,7 @@ async function createPet(){
 
  function syncVisibility(){
   stage.hidden = !visible
+  bubble.hidden=true
   menu.hidden = true
   const btn = document.getElementById('manquToggle')
   if(btn){
@@ -623,6 +659,7 @@ async function createPet(){
  }
 
  function openMenu(){
+  bubble.hidden=true
   menu.innerHTML = `<div class="mqTitle">满区Manqu</div>
    <button data-mq="wave">打招呼</button>
    <button data-mq="wink">俏皮Wink</button>
@@ -632,11 +669,12 @@ async function createPet(){
    <button data-mq="sweat">无语大汗滴</button>
    <button data-mq="doze">打盹小憩</button>
    <button data-mq="home">回到左下角</button>
+   <button data-mq="talk">桌宠台词气泡 · ${talk?'开':'关'}</button>
    <button data-mq="hide">先隐藏桌宠</button>`
   menu.hidden = false
-  const mx = Math.max(8, Math.min(window.innerWidth - 156, posX))
+  const mx = Math.max(8, Math.min(window.innerWidth - menu.offsetWidth - 8, posX))
   menu.style.left = mx + 'px'
-  menu.style.bottom = (Math.abs(posY) + ACTOR_HEIGHT - 16) + 'px'
+  menu.style.bottom = Math.min(innerHeight-menu.offsetHeight-8,Math.abs(posY)+ACTOR_HEIGHT-16) + 'px'
  }
 
  actor.addEventListener('pointerdown', e => {
@@ -683,10 +721,11 @@ async function createPet(){
   if(e.ctrlKey || e.metaKey){triggerSweat(); return}
   if(e.shiftKey || e.altKey){toggleLvdong(); return}
   if(e.detail >= 2)return
+  if(Math.random()<.4)say('放学一起走吗？')
   playOnce('waving')
  })
  actor.addEventListener('auxclick', e => {if(e.button === 1){e.preventDefault(); e.stopPropagation(); triggerSweat()}})
- actor.addEventListener('dblclick', e => {e.stopPropagation(); menu.hidden = true; triggerWink()})
+ actor.addEventListener('dblclick', e => {e.stopPropagation(); menu.hidden = true; triggerWink();say('收到你的双击啦！')})
  actor.addEventListener('contextmenu', e => {
   e.preventDefault(); e.stopPropagation()
   if(e.shiftKey || e.altKey){startManualWander(); return}
@@ -703,6 +742,7 @@ async function createPet(){
    petLastDir = dir; petLastX = e.clientX; petLastAt = now
    if(petStrokeCount >= 3){
     petStrokeCount = 0; resetIdleTimer(); pettingUntil = now + 1500
+    record('stroke');say('再摸一下就要睡着啦。')
     spawnParticles('heart', 4); triggerSquashBounce(); tickAnimation(true)
    }
   }
@@ -712,7 +752,12 @@ async function createPet(){
   if(!b)return
   e.stopPropagation(); menu.hidden = true
   const act = b.dataset.mq
-  if(act === 'wave')playOnce('waving')
+  if(act==='talk'){
+   talk=!talk
+   try{localStorage.setItem('hazel.manqu.talk',talk?'1':'0')}catch{}
+   if(talk)say('我回来啦！')
+  }
+  else if(act === 'wave')playOnce('waving')
   else if(act === 'wink')triggerWink()
   else if(act === 'jump'){playOnce('jumping'); spawnParticles('heart', 3); spawnParticles('star', 2)}
   else if(act === 'wander')startManualWander()
@@ -745,6 +790,8 @@ async function createPet(){
    return visible
   },
   react(action){
+   if(action==='route'){sayPage();return}
+   if(action==='lottery'){say('今晚就补这条！');action='right'}
    if(!visible || reducedMotion)return
    if(action === 'right'){playOnce('jumping'); spawnParticles('heart', 3); spawnParticles('star', 3)}
    else if(action === 'wrong'){playOnce('failed'); triggerSweat()}
@@ -752,5 +799,5 @@ async function createPet(){
    else if(action === 'star' || action === 'seen')triggerWink()
   }
  }
- syncVisibility()
+ syncVisibility();sayPage()
 }

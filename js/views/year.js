@@ -1,8 +1,10 @@
-import {chapters} from '../year.js'
+import {playerButton} from '../player.js'
 import {db,event} from '../data.js'
 import {heading,icon,link,bv,go,pad,hours,h} from '../ui.js'
 
 export function yearView(tabs){
+ const {chapters,subtitle,year}=db.edition
+ const md=e=>Number(e.date.slice(5,7))+'月'+Number(e.date.slice(-2))+'日'
  const contents=chapters.map((c,i)=>`<a href="#year/${i+1}" title="${h(c.title)}">${i+1}月</a>`).join('')
  const pages=chapters.map(({title,text,after,events,video,watch,extra},i)=>{
   const m=i+1
@@ -12,13 +14,13 @@ export function yearView(tabs){
    <div class="monthStamp"><a href="#year/${m}">${pad(m)}月</a><a href="#events/${m}">${month.length}条记录${icon('arrow')}</a>
    <small>已收录${hours(month)}小时</small></div>
    <div><h2 id="month-${m}">${h(title)}</h2><p>${h(text)}</p><p>${h(after)}</p>
-   <div class="row readMore">${link(bv(video),'▶ '+watch,'primary')}${extra?go(...extra):''}</div>
+   <div class="row readMore">${link(bv(video),'▶ '+watch,'primary')}${playerButton(video)}${extra?go(...extra):''}</div>
    <div class="row monthDates">${anchors}</div></div>
   </section>`
  }).join('')
- return heading('年度回忆录','从“放学等我”到十万粉歌回',1)+tabs+
+ return heading('年度回忆录',subtitle,1)+tabs+
  `<div class="yearIndex" role="navigation" aria-label="按月阅读">${contents}</div>
- <article class="paper memoir">${pages}<div class="row between"><small>2026年1月16日—12月28日</small><a href="#year">回到年初 ↑</a></div></article>`
+ <article class="paper memoir">${pages}<div class="row between"><small>${year}年${md(db.events[0])}—${md(db.events.at(-1))}</small><a href="#year">回到年初 ↑</a></div></article>`
 }
 
 export function bindReader(){
