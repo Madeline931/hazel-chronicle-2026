@@ -24,6 +24,16 @@ const fs=require('fs'),assert=require('node:assert/strict'),open=launch
 fs.mkdirSync('.qa',{recursive:true})
 const questions=require('../data/quiz.json')
 ;(async()=>{
+if(process.argv.includes('--cover')){
+ const browser=await chromium.launch({channel:'msedge',headless:true})
+ try{
+  const page=await browser.newPage({viewport:{width:1200,height:630}})
+  await page.goto(require('node:url').pathToFileURL(__dirname+'/share-card.html').href)
+  assert(await page.evaluate(()=>[...document.images].every(img=>img.naturalWidth>0)))
+  await page.screenshot({path:'assets/share.jpg',type:'jpeg',quality:90})
+ }finally{await browser.close()}
+ return
+}
 const {compact}=await import('../js/typography.js')
 const {p,browser,errors}=await open({width:1366,height:880})
 const at=s=>p.locator(s).first(),click=s=>at(s).click(),wait=s=>at(s).waitFor(),count=s=>p.locator(s).count()
@@ -75,7 +85,17 @@ console.log('hits',await p.locator('#matches summary').allTextContents())
 await click('.hit');await wait('article')
 await p.keyboard.press('Control+k');await wait('#query');await p.keyboard.press('Escape')
 await goto('books');await at('[data-filter=q]').fill('太行');await click('.line');await wait('#matches .hit');await p.keyboard.press('Escape')
-await goto('photos');assert.equal(await count('.gallery figure'),43);await click('[data-photo="0"]');await click('[data-zoom=".5"]');await click('[data-slide="1"]');await p.keyboard.press('Escape')
+await goto('photos');assert.equal(await count('.gallery figure'),43)
+const thumbs=await p.locator('[data-gallery] img').evaluateAll(a=>a.map(im=>im.getAttribute('src')))
+await click('[data-gallery="0"]')
+const checkPhoto=async i=>{
+ assert.equal(await at('#light img').getAttribute('src'),thumbs[i])
+ assert((await at('#light b').innerText()).endsWith((i+1)+'/43'))
+}
+await checkPhoto(0);await click('[data-zoom=".5"]');await click('[data-slide="-1"]');await checkPhoto(42)
+for(let i=0;i<43;i++){await p.keyboard.press('ArrowRight');await checkPhoto(i)}
+await click('[data-slide="1"]');await checkPhoto(0);await p.keyboard.press('Escape')
+console.log('PASS gallery order and wrapping')
 await goto('home');await click('[data-outfits]');
 assert.equal(await count('[data-style]'),12)
 assert.equal(await count('[data-cover]'),12)
@@ -122,6 +142,23 @@ await click('#light [data-close]')
 await click('[data-cover="12"]')
 assert.match(await at('.heroFigure').getAttribute('alt'),/厨娘/)
 console.log('PASS mobile')
+const phone=await browser.newPage({viewport:{width:390,height:844}})
+const loads=[]
+phone.on('request',r=>loads.push(r.url()))
+await phone.goto('http://127.0.0.1:39627/hazel/')
+await phone.waitForSelector('.heroFigure')
+await phone.waitForLoadState('networkidle')
+assert(!loads.some(s=>/spritesheet\.webp|assets\/cubism|live2dcubismcore/.test(s)))
+assert.equal(loads.filter(s=>s.endsWith('/data/events.json')).length,1)
+await phone.locator('#manquToggle').click()
+await phone.waitForSelector('#manquStage')
+await phone.locator('#manquToggle').click()
+assert(await phone.locator('#manquStage').isHidden())
+await phone.locator('#pet').click()
+await phone.waitForSelector('aside.live[data-head]',{timeout:35000})
+assert.equal(loads.filter(s=>s.endsWith('/spritesheet.webp')).length,1)
+console.log('PASS mobile cold load and on-demand mascots')
+await phone.close()
 console.log('errors',errors)
 assert.equal(errors.length,0)
 await browser.close()

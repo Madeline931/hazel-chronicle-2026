@@ -35,7 +35,7 @@ export const views=n=>n?n.toLocaleString('zh-CN')+' 播放':'未收录播放量'
 export const bv=id=>'https://www.bilibili.com/video/'+id+'/'
 export const link=(url,label,cl='')=>`<a class="${cl}" href="${h(url)}" target="_blank" rel="noopener noreferrer">${h(label)} ↗</a>`
 export const pick=a=>a[Math.floor(Math.random()*a.length)]
-export const img=(src,alt='',cls='',eager=false)=>`<img ${eager?'decoding="async"':'loading="lazy" decoding="async"'} src="./assets/${h(src)}" alt="${h(alt)}" class="${cls}">`
+export const img=(src,alt='',cls='',eager=false)=>`<img ${cls==='heroFigure'?'fetchpriority="high"':eager?'':'loading="lazy"'} decoding="async" src="./assets/${h(src)}" alt="${h(alt)}" class="${cls}">`
 export const heading=(title,desc,n)=>`<section class="heading paper"><div><small>高一八班　 /　 2026</small><h1>${h(title)}</h1><span>${h(desc)}</span></div>${img('outfits/'+n+'.webp')}</section>`
 export function toast(s){
  const el=$('#toast');el.textContent=s;el.hidden=false

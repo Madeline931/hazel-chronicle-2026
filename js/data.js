@@ -32,6 +32,9 @@ export async function init(){
   }
  }
  db.images=db.trivia.flatMap(x=>x.images.map(([name,alt])=>({src:'tieba/'+name,alt:alt+' · #'+x.id+' 楼'})))
+ // Original attachments retain their indices. The gallery and its viewer share one filtered list.
+ const duplicateStickers=new Set(['tieba/f061_1.webp','tieba/f223_1.webp','tieba/f224_1.webp','tieba/f246_1.webp'])
+ db.gallery=db.images.filter(image=>!duplicateStickers.has(image.src))
  db.styles=db.meta.styles.map((alt,i)=>({alt,src:'outfits/'+(i+1)+'.webp'}))
 }
 export const get=k=>records.get(k)

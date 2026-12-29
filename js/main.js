@@ -1,8 +1,8 @@
 import {init,db,get} from './data.js'
 import {state,subscribe,load,restore,patch,item,validate} from './store.js'
 import {icon,$,all,h,img,heading,dialog,copy,toast} from './ui.js'
-import {index,search,related,more} from './search.js'
-import {mascot,react} from './live2d-mascot.js'
+import {index,prepareSearch,search,related,more} from './search.js'
+import {mascot,react,boot} from './live2d-mascot.js'
 import {manquPet,manquReact,toggleManqu} from './manqu-pet.js'
 import {home,draw,outfits} from './views/home.js'
 import {catalog,filter,list} from './views/catalog.js'
@@ -79,9 +79,19 @@ function share(){
  const keys=Object.keys(state.items).filter(k=>state.items[k].selected&&'ec'.includes(k[0]))
  if(!keys.length){toast('先点场次或切片卡片的「片单」按钮');return}
  const url=new URL(location.href)
+ url.search=''
  url.hash='share/'+keys.join(',')
  dialog('分享精选片单',`<p>链接只包含 ${keys.length} 个条目编号。${['localhost','127.0.0.1'].includes(url.hostname)?'本机预览地址只能在本机使用，公开部署后可从线上站点分享。':''}</p><textarea readonly>${h(url.href)}</textarea><button id="copyLink" class="primary">复制链接</button> <a href="${h(url.hash)}">预览片单</a>`)
  $('#copyLink').onclick=()=>copy(url.href)
+ if(navigator.share&&url.protocol==='https:'){
+  const button=document.createElement('button')
+  button.textContent='系统分享'
+  button.onclick=async()=>{
+   try{await navigator.share({title:'灰泽满Hazel·绿冻精选片单',url:url.href})}
+   catch(err){if(err.name!=='AbortError')toast('系统分享不可用，请复制链接')}
+  }
+  $('#copyLink').after(button)
+ }
 }
 function photo(i){
  pos=(i+photos.length)%photos.length;zoom=1
@@ -108,8 +118,11 @@ function click(e){
   localStorage.hazelTheme=document.documentElement.dataset.theme
  }
  if(el.id==='manquToggle'){
-  const on=toggleManqu()
-  toast(on?'满区桌宠已出现，右键可看动作菜单':'满区桌宠已隐藏，点右上角可再召唤')
+  el.disabled=true
+  el.setAttribute('aria-busy','true')
+  toggleManqu().then(on=>toast(on?'满区桌宠已出现，右键可看动作菜单':'满区桌宠已隐藏，点右上角可再召唤'))
+   .catch(()=>toast('桌宠暂时加载失败，点击可重试'))
+   .finally(()=>{el.disabled=false;el.removeAttribute('aria-busy')})
  }
  if(el.id==='find'||'query'in d)search(d.query||'')
  if('more'in d)more(el)
@@ -118,7 +131,10 @@ function click(e){
  if('draw'in d)$('#daily').innerHTML=draw(true)
  if('outfits'in d)outfits()
  if('cover'in d){restore({...state,cover:+d.cover});panel.close();toast('封面已更新')}
- if('photo'in d||'style'in d){photos='photo'in d?db.images:db.styles;photo(+(d.photo??d.style))}
+ if('gallery'in d||'photo'in d||'style'in d){
+  photos='gallery'in d?db.gallery:'photo'in d?db.images:db.styles
+  photo(Number(d.gallery??d.photo??d.style))
+ }
  if('slide'in d)photo(pos+Number(d.slide))
  if('zoom'in d)magnify(+d.zoom)
  if('page'in d)filter(el,arg)
@@ -190,9 +206,23 @@ try{
  $('nav').innerHTML=Object.entries(pages).map(([key,[i,t]])=>`<a href="#${key}">${icon(i)}${t}</a>`).join('')
  $('#find').innerHTML=icon('search')
  theme(document.documentElement.dataset.theme)
- bind();route();subscribe(sync);mascot();manquPet()
+ bind();route();subscribe(sync);mascot()
+ // Defer optional work until the first view is on screen. User actions can start it earlier.
+ const idle=fn=>window.requestIdleCallback?window.requestIdleCallback(fn,{timeout:1400}):setTimeout(fn,100)
+ requestAnimationFrame(()=>requestAnimationFrame(()=>idle(prepareSearch)))
+ function startDecorations(){
+  if(document.hidden){
+   document.addEventListener('visibilitychange',startDecorations,{once:true})
+   return
+  }
+  boot()
+  Promise.resolve(manquPet()).catch(err=>console.warn('桌宠可手动重试',err))
+ }
+ const cover=$('.heroFigure')
+ if(cover?.decode)cover.decode().catch(()=>{}).then(()=>idle(startDecorations))
+ else idle(startDecorations)
 }catch(err){
- main.textContent='打开手账失败，请通过 start-local.cmd 启动。'+err.message
+ main.textContent=location.protocol==='file:'?'请通过start-local.cmd启动本地手账。':'手账加载失败，请刷新页面重试。'+err.message
  console.error(err)
 }
 

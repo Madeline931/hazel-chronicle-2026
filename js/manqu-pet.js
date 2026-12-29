@@ -113,15 +113,32 @@ export function manquReact(action){
  api?.react(action)
 }
 
-export function toggleManqu(){
- return api?.toggleVisible()
+let loading
+function defaultVisible(){
+ try{
+  const saved=localStorage.getItem(STORE_VISIBLE)
+  if(saved==='0'||saved==='1')return saved==='1'
+ }catch{}
+ return !matchMedia('(max-width:760px)').matches
+}
+export async function toggleManqu(){
+ if(api)return api.toggleVisible()
+ await manquPet(true)
+ try{localStorage.setItem(STORE_VISIBLE,'1')}catch{}
+ return true
 }
 
 export function manquVisible(){
  return api ? api.isVisible() : false
 }
 
-export async function manquPet(){
+export function manquPet(requested=false){
+ if(api||(!requested&&!defaultVisible()))return
+ if(!loading)loading=createPet().finally(()=>{loading=null})
+ return loading
+}
+
+async function createPet(){
  const [spriteImg, lvdongImg, lvdongSleepImg, winkImg, anchors] = await Promise.all([
   loadImg('./assets/manqu/spritesheet.webp'),
   loadImg('./assets/manqu/lvdong_cutout.webp'),
@@ -129,17 +146,10 @@ export async function manquPet(){
   loadImg('./assets/manqu/manqu_wink.webp'),
   fetch('./assets/manqu/lvdong_anchors.json').then(r => r.ok ? r.json() : {}).catch(() => ({})),
  ])
- if(!spriteImg)return
+ if(!spriteImg)throw Error('满区桌宠贴图未能加载')
  const meta = detectPopulatedFrames(spriteImg)
  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches
- const mobileMq = matchMedia('(max-width:760px)')
-
- let visible = !mobileMq.matches
- try{
-  const saved = localStorage.getItem(STORE_VISIBLE)
-  if(saved === '0')visible = false
-  else if(saved === '1')visible = true
- }catch{}
+ let visible = true
 
  let lvdongActive = true
  try{

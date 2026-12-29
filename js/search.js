@@ -15,6 +15,10 @@ let entries=[],last='',matches={}
 export function index(){
  buildRelations()
  buildMoments()
+ entries=[]
+}
+export function prepareSearch(){
+ if(entries.length)return
  entries=[...records.values()].map(x=>{
   const group=x.key[0]
   const label=({p:x.title,g:x.title,e:x.date+' '+num(x.id),c:x.author,t:'#'+x.id+' 楼',q:'Q'+x.id,b:x.v?'投稿版':'原版'})[group]
@@ -49,6 +53,7 @@ export function find(q){
  const words=q.toLowerCase().split(/\s+/).map(norm).filter(Boolean)
  const result={g:[],p:[],e:[],c:[],t:[],q:[],b:[],y:[]}
  if(!words.length)return result
+ prepareSearch()
  for(const x of entries){
   const d=words.map(w=>'gpy'.includes(x.group)&&!x.body.includes(w)?-1:distance(x.body,w))
   if(d.includes(-1))continue

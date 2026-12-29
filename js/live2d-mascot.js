@@ -68,7 +68,10 @@ function camera(){
  engine.setViewMode(closeup?'closeup':'half')
  engine.panX=0;engine.panY=closeup?2:0;engine.zoom=closeup?1.21:1.32
 }
-async function boot(){
+let started=false
+export async function boot(){
+ if(started||collapsed||still||document.hidden)return
+ started=true
  try{
   const script=document.createElement('script')
   script.src='./vendor/live2dcubismcore.min.js'
@@ -93,14 +96,14 @@ export function mascot(){
   if(b.id==='fold')collapsed=true
   if(b.id==='sayClose'){$('#speech').hidden=true;return}
   if(b.id==='pet'){
-   if(collapsed)collapsed=false
+   if(collapsed){collapsed=false;boot()}
    else{
     const q=pick(db.quiz)
     speak(q.title+' '+q.answer,q.key);pose('smile','agree')
    }
   }
   if(b.id==='view'){closeup=!closeup;camera()}
-  if(b.id==='power')still=!still
+  if(b.id==='power'){still=!still;boot()}
   if(b.id==='poses')$('#poseMenu').hidden=!$('#poseMenu').hidden
   if(b.dataset.face||b.dataset.move){pose(b.dataset.face,b.dataset.move);$('#poseMenu').hidden=true}
   sync()
@@ -110,7 +113,7 @@ export function mascot(){
  })
  $('#character').addEventListener('webglcontextlost',()=>fallback('WebGL context lost'))
  mobileMq.addEventListener('change',e=>{if(e.matches){collapsed=true;sync()}})
- sync();boot()
+ sync()
 }
 
 

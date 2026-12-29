@@ -53,9 +53,7 @@ export function catalog(name,arg,same=false){
  },'搜切片、UP 主或 BV')
  if(name==='trivia')body=trivia+controls({origin:['全部来源','贴吧','Quiz'],timing,topic:['全部主题',...sorted([...db.trivia,...db.quiz].flatMap(x=>x.tags))],images:['全部配图','仅看有图'],status},'关键词或 #楼号')
  if(name==='photos'){
-  const dupStickers=new Set(['tieba/f061_1.webp','tieba/f223_1.webp','tieba/f224_1.webp','tieba/f246_1.webp'])
-  const galleryItems=db.images.map((x,i)=>({x,i})).filter(({x})=>!dupStickers.has(x.src))
-  body=trivia+`<p class="minor">共收录 ${galleryItems.length} 张去重公开实证图（已隐私审核与裁剪，点击查看大图）</p><div class="gallery">${galleryItems.map(({x,i})=>`<figure><button data-photo="${i}">${img(x.src,x.alt)}</button><figcaption>${go('t'+x.alt.match(/#(\d+)/)[1],x.alt)}</figcaption></figure>`).join('')}</div>`
+  body=trivia+`<p class="minor">共收录${db.gallery.length}张去重实证图。点击图片放大，点击图注查看对应楼层。</p><div class="gallery">${db.gallery.map((x,i)=>`<figure><button data-gallery="${i}">${img(x.src,x.alt)}</button><figcaption>${go('t'+x.alt.match(/#(\d+)/)[1],x.alt)}</figcaption></figure>`).join('')}</div>`
  }
  if(name==='books'){
   const v=arg==='1'?1:0

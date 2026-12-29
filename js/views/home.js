@@ -15,7 +15,7 @@ export function home(){
  const art=state.cover
  return `<section class="cover paper">
  <div class="rings">${'<i></i>'.repeat(6)}</div>
- <div class="heroArt"><div class="halo"></div>${img('outfits/'+art+'.webp',db.styles[art-1].alt,'heroFigure')}
+ <div class="heroArt"><div class="halo"></div>${img('outfits/'+art+'.webp',db.styles[art-1].alt,'heroFigure',true)}
  <svg class="doodles" viewBox="0 0 420 310" fill="none" stroke-linecap="round" stroke-linejoin="round">
  <path d="M71 79Q89 86 89 105Q91 86 108 79Q89 76 89 57Q87 76 71 79Z" fill="#ffe082" stroke="#d8a43f" stroke-width="2.2"/>
  <path d="M120 58v-18m-8 9h16M310 183v-19m-10 10h20" stroke="#55b97e" stroke-width="3"/>
