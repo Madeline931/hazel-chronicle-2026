@@ -39,6 +39,8 @@ assert.deepEqual(relations(db.lines[0].key).sources.map(s=>s.key),['t13','t89'])
 assert.equal(db.images.length,47)
 assert.equal(db.gallery.length,43)
 assert.equal(new Set(db.gallery.map(x=>x.src)).size,43)
+const shareCard=await text('scripts/share-card.html')
+assert(shareCard.includes(`${db.events.length}场直播`)&&shareCard.includes(`${db.clips.length}条切片`),'share-card.html stats out of date; update and regenerate assets/share.jpg')
 for(const x of [...db.images,...db.styles])await asset('assets/'+x.src)
 for(const name of ['spritesheet.webp','manqu_wink.webp','lvdong_cutout.webp','lvdong_sleep_cutout.webp','lvdong_anchors.json'])await asset('assets/manqu/'+name)
 globalThis.window={addEventListener(){}}
