@@ -57,8 +57,8 @@ export function catalog(name,arg,same=false){
   const a=db.events.filter(x=>x.date===arg)
   body=heading(arg,a.length+' 场 · '+hours(a)+' 小时',4)+'<a href="#events">← 全年热力图</a>'+a.map(x=>card(x,true)).join('')
  }
- if(name==='clips')body=heading('切片与二创','724 个核心 BV · 19 部官方投稿中有 13 部与切片库重合',9)+musicTabs()+controls({
- cat:['核心库 · 724',...sorted(db.clips.map(x=>x.cat)).map(k=>[k,k+' · '+(k==='官方投稿'?19:db.clips.filter(x=>x.cat===k).length)])],
+ if(name==='clips')body=heading('切片与二创',`${db.clips.length} 个核心 BV · ${db.meta.official.length} 部官方投稿中有 ${db.meta.official.filter(o=>db.clips.some(c=>c.BV===o.BV)).length} 部与切片库重合`,9)+musicTabs()+controls({
+ cat:[`核心库 · ${db.clips.length}`,...sorted(db.clips.map(x=>x.cat)).map(k=>[k,k+' · '+(k==='官方投稿'?db.meta.official.length:db.clips.filter(x=>x.cat===k).length)])],
  author:['全部 UP 主',...sorted(db.videos.map(x=>x.author))],sort:['播放量从高到低','播放量从低到高','投稿从新到旧','投稿从旧到新'],status
  },'搜切片、UP 主或 BV')
  if(name==='trivia')body=trivia+controls({origin:['全部来源','贴吧','Quiz'],timing,topic:['全部主题',...sorted([...db.trivia,...db.quiz].flatMap(x=>x.tags))],images:['全部配图','仅看有图'],status},'关键词或 #楼号')

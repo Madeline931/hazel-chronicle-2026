@@ -28,7 +28,7 @@ export function home(){
  <label class="search heroSearch">${icon('search')}<input id="homeQuery" aria-label="全站搜梗" placeholder="搜梗、直播、切片、冷知识…"><kbd>Ctrl+K</kbd></label>
  <div class="tags">${chips(hot.slice(0,6))}<button class="more" data-query="">更多 ${icon('arrow')}</button></div></div>
  <button class="wardrobe" data-outfits>${icon('shirt')} 衣橱图鉴</button></section>
- <a class="yearEntry" href="#year">${icon('book')}<strong>年度回忆录</strong><span>从1月的“放学等我”，读到12月的电子绿冻</span>${icon('arrow')}</a>
+ <a class="yearEntry" href="#year">${icon('book')}<strong>年度回忆录</strong><span>从1月的“放学等我”，读到跨年倒数进入2027</span>${icon('arrow')}</a>
  <div class="row quick"><button class="primary" data-lottery>${icon('spark')} 今晚看哪场？</button><a href="#people">人物图谱</a><a href="#stories">经典梗百科</a><a href="#lexicon">满语词典</a><a href="#songs">满歌单</a></div>
  <div class="homegrid">${heatmap(true)}<section id="daily" class="paper">${draw()}</section></div>
  <section class="paper route"><div class="row between"><h2>${icon('play')} 新绿冻入坑路线</h2><span class="minor">10 段精选　·　14 分 03 秒</span><div class="row"><a href="#stories">经典梗百科 ${icon('arrow')}</a><a href="#people">人物档案 ${icon('arrow')}</a></div></div>

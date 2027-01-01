@@ -1,7 +1,7 @@
 // Same-origin allowlist. Never store URLs containing queries or remote players.
 const root=self.registration.scope
 const prefix='hazel-chronicle:'+root+':'
-const version=prefix+'2026-v2'
+const version=prefix+'2026-v3'
 const names=[
  './','index.html','manifest.webmanifest','assets/jelly.webp','assets/outfits/icon.png',
  'assets/pwa-192.png','assets/pwa-512.png','assets/outfits/bust.webp','assets/outfits/8.webp','assets/manqu/manqu_wink.webp',

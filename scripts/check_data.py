@@ -10,17 +10,17 @@ def load(name):
 
 def check():
     events,clips,quiz,floors,books,arcs,meta=map(load,'events clips quiz trivia bbhzm arcs meta'.split())
-    assert [e['id'] for e in events]==list(range(1,287))
-    assert len(set(e['date'] for e in events))==249
-    assert Counter(e['source'] for e in events)=={'官方':257,'民间补档':27,'仅切片佐证':2}
-    assert sum(e['sec'] for e in events)==2713086
+    assert [e['id'] for e in events]==list(range(1,291))
+    assert len(set(e['date'] for e in events))==252
+    assert Counter(e['source'] for e in events)=={'官方':261,'民间补档':27,'仅切片佐证':2}
+    assert sum(e['sec'] for e in events)==2765493
     assert max(events,key=lambda e:e['sec'])['sec']==31707
     assert sum(len(e['subs']) for e in events)==19
     assert all(not e['url'] or e['BV'] in e['url'] for e in events)
-    assert all(ids and all(1<=i<=286 for i in ids) for ids in arcs.values())
+    assert all(ids and all(1<=i<=290 for i in ids) for ids in arcs.values())
     core={c['BV']:c for c in clips}
     extra={c['BV'] for c in meta['official']}
-    assert len(core)==len(clips)==724 and len(extra)==19 and len(core.keys() & extra)==13
+    assert len(core)==len(clips)==1076 and len(extra)==19 and len(core.keys() & extra)==13
     assert all(re.fullmatch(r'BV[a-zA-Z0-9]{10}',bv) for bv in core.keys() | extra)
     assert {(e['id'],bv) for e in events for bv in e['clips']}=={(i,c['BV']) for c in clips for i in c['seq']}
     assert sum(core[x[2]]['dur_sec'] for x in meta['route'])==843
@@ -37,7 +37,7 @@ def check():
             assert q['id'] in e['quiz'] and e['BV'] in q['url']
     assert [q['id'] for q in quiz if not q['seq']]==[51,52,55]
     assert len(books[0])==8 and [sum(len(x['lines']) for x in v) for v in books]==[231,122]
-    assert len(floors)==len({f['id'] for f in floors})==387
+    assert len(floors)==len({f['id'] for f in floors})==388
     assert not any(set(f)&{'author','meta','sub_raw','full_raw'} for f in floors)
     assert len(meta['styles'])==12
     assert all(s.startswith('厨娘 · ') for s in meta['styles'][9:12])
@@ -49,7 +49,7 @@ def check():
     assert allowed=={p.name for p in (ROOT/'assets/tieba').iterdir()}=={i[0] for r in floors for i in r['images']}
     for p in list((ROOT/'data').glob('*.json'))+list((ROOT/'js').rglob('*.js'))+[ROOT/'index.html']:
         assert not re.search(r'file:///|[A-Za-z]:[\\/]Users[\\/]|/api/stage|new EventSource',p.read_text('utf8')),p
-    print('PASS: 286 / 249 days / 753:38:06 / 19 subsegments / 724 + 19 (13 shared) / 120 / 231 + 122 / 47 images')
+    print('PASS: 290 / 252 days / 768:11:33 / 19 subsegments / 1076 + 19 (13 shared) / 120 / 231 + 122 / 47 images')
     if '--sources' in sys.argv:
         from build_site_data import ZIP, SRC, LAB, read
         with zipfile.ZipFile(ZIP) as z:

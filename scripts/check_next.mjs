@@ -71,7 +71,7 @@ assert.equal(rank(95),'风纪手账活字典')
 assert.equal(report({best:95}).earned,3)
 const earned=report({best:100,map:1,lex:1,jelly:1,stroke:1,walk:1},Object.fromEntries(db.events.map(x=>[x.key,{seen:true,note:'记录'}])))
 assert.equal(earned.earned,16)
-assert.equal(earned.hours,'753.6')
+assert.equal(earned.hours,'768.2')
 assert.deepEqual(calendar(2026),{length:365,offset:3})
 assert.deepEqual(calendar(2027),{length:365,offset:4})
 assert.equal(calendar(2028).length,366)
@@ -82,7 +82,7 @@ globalThis.fetch=async path=>{
  return {ok:true,json:async()=>[]}
 }
 assert.equal((await readYear(2027)).edition.year,2027)
-assert.equal(db.events.length,286)
+assert.equal(db.events.length,290)
 editions.delete(2027)
 const manifest=JSON.parse(await file('manifest.webmanifest'))
 assert.equal(manifest.scope,'./')

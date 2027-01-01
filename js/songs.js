@@ -93,7 +93,10 @@ const tracks=[
  [237,2,"万圣节歌杂","含杂谈的整场回放"],
  [257,2,"十万粉歌回","含杂谈的整场回放"],
  [282,2,"平安夜转盘与唱歌","含杂谈的整场回放"],
- [283,2,"圣诞夜歌回","含杂谈的整场回放"]
+ [283,2,"圣诞夜歌回","含杂谈的整场回放"],
+ ["BV1H92bzQESq",1,"娃娃脸","与第一次歌回的自己合唱"],
+ ["BV1Pc24znEzR",5,"Angel","跨晚陶喆《Angel》全程跟唱"],
+ ["BV1ea2hzyEPD",5,"Runaway","跨晚陶喆《Runaway》跟唱"]
 ]
 export function buildSongs(db){
  const src=new Map(db.videos.map(x=>[x.BV,x]))

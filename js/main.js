@@ -4,7 +4,7 @@ import {downloadPoster,record} from './achievements.js'
 import {lottery} from './lottery.js'
 import {init,db,get} from './data.js'
 import {state,subscribe,load,restore,patch,item,validate} from './store.js'
-import {icon,$,all,h,img,heading,dialog,copy,toast} from './ui.js'
+import {icon,$,all,h,img,heading,dialog,copy,toast,hours} from './ui.js'
 import {index,prepareSearch,search,related,more} from './search.js'
 import {mascot,react,boot} from './live2d-mascot.js'
 import {manquPet,manquReact,toggleManqu} from './manqu-pet.js'
@@ -32,7 +32,7 @@ function render(same=false){
  $('nav .active')?.scrollIntoView({block:'nearest',inline:'nearest'})
  const storyTitle=name==='lexicon'?'满语词典':name==='songs'?'满歌单':name==='stories'?'经典梗百科':name==='people'?'人物关系档案':name==='item'&&/^[gpls]/.test(arg)?get(arg)?.title:''
  document.title=compact(name==='year'?'年度回忆录':storyTitle||pages[active]?.[1]||'风纪手账')+'·灰泽满Hazel'+db.edition.year
- main.innerHTML=name==='home'?home():name==='stats'?heading('年度数据','249 个开播日 · 753.6 小时已知录像 · 按快照统计',10)+stats():name==='quiz'?quiz():catalog(name,arg,same)
+ main.innerHTML=name==='home'?home():name==='stats'?heading('年度数据',`${new Set(db.events.map(e=>e.date)).size} 个开播日 · ${hours(db.events)} 小时已知录像 · 按快照统计`,10)+stats():name==='quiz'?quiz():catalog(name,arg,same)
  if(!main.innerHTML)main.innerHTML='<a href="#home">返回首页</a>'
  list(arg)
 }

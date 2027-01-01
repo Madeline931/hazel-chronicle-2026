@@ -80,8 +80,8 @@ export const chapters=[
  {
   title:'这次，绿冻住进了屏幕',
   text:'12月11日，《人狼村之谜》二周目的录像足有8小时48分。平安夜，满满做了个掷骰子游戏，偏偏抽中了那格概率只有2%的告白。7月还悬着的“假mua”，这回终于有了下文。',
-  after:'27日，她又做了一次绿冻。2月那次用的是厨房，这次做出来的是一只电子宠物。第二天，聊起297的新人，她也有了后辈。再翻回1月，手账第一页还写着那句“放学等我”。',
-  events:[[273,'人狼村二周目'],[282,'平安夜的骰子'],[284,'电子绿冻'],[286,'聊聊后辈']],
+  after:'27日，她又做了一次绿冻。2月那次用的是厨房，这次做出来的是一只电子宠物。29日和大家一起走了趟《Big Walk》，最后一晚又陪绿冻倒数跨入2027年，逐帧回看首播、与第一次歌回的自己合唱《娃娃脸》，也把4月那场车万楼道歉回真正翻了篇。再翻回1月，手账第一页还写着那句“放学等我”。',
+  events:[[273,'人狼村二周目'],[282,'平安夜的骰子'],[284,'电子绿冻'],[286,'聊聊后辈'],[287,'Big Walk联动'],[290,'跨年收官']],
   video:'BV1y42Ez8En7',watch:'认识电子绿冻',extra:['geve','平安夜的2%']
  }
 ]
@@ -89,7 +89,7 @@ export const chapters=[
 // Register a year only after its own snapshots and chapters have been verified.
 export const defaultYear=2026
 export const editions=new Map([
- [2026,{year:2026,base:'./data/',asOf:'2026.12.29',chapters,subtitle:'从“放学等我”到十万粉歌回'}]
+ [2026,{year:2026,base:'./data/',asOf:'2027.01.01',chapters,subtitle:'从“放学等我”到一起跨年进入2027'}]
 ])
 export function edition(year=defaultYear){
  const spec=editions.get(year)
