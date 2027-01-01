@@ -8,6 +8,40 @@ ROOT=Path(__file__).resolve().parents[1]
 def load(name):
     return json.loads((ROOT/'data'/f'{name}.json').read_text('utf8'))
 
+# Only live dates, never the upload date. A single day can have multiple streams.
+DATE = re.compile(r'(?<!\d)(20\d{2})(?:[年./-](\d{1,2})[月./-](\d{1,2})|(\d{2})(\d{2}))(?!\d)')
+FAN = re.compile(r'(?<![a-z])(?:mod|dlc|mmd)(?![a-z])|3D\s*模型|AI\s*(?:灰泽满|翻唱|歌声|满神)|手书|同人游戏|虚构联动|【LDTV】', re.I)
+# These are discussions of DLC during streams. The maid outfit title and
+# description disagree, so pin that one specific exception to its reviewed event.
+TALK = {'BV18HgN6fEkm': [163], 'BV1cD2PzmE21': [286]}
+
+def check_links(events, clips):
+    index = {e['id']: e for e in events}
+    by_bv = {x['BV']: x for x in clips}
+    reviews = json.loads((ROOT/'scripts/clip_review.json').read_text('utf8'))
+    for bv, wanted in reviews.items():
+        x = by_bv[bv]
+        assert all(x[k] == value for k, value in wanted.items()), (bv, wanted, x)
+    for x in clips:
+        bv, ids, title = x['BV'], x['seq'], x['title']
+        assert len(ids) == len(set(ids)) and all(i in index for i in ids), bv
+        if FAN.search(title) and bv not in TALK:
+            assert not ids and x['cat'] == '热门二创与合集', (bv, '二创分类或场次待核', title)
+        if bv in TALK:
+            assert ids == TALK[bv], (bv, 'DLC讨论场次')
+        if not ids:
+            continue
+        for match in DATE.finditer(title):
+            year, m, d, mm, dd = match.groups()
+            date = f'{year}-{int(m or mm):02}-{int(d or dd):02}'
+            if (bv, date, ids) == ('BV1Pi2FzrERf', '2026-11-27', [250]):
+                continue
+            if date == '2027-01-01' and ids == [290] and index[290]['date'] == '2026-12-31':
+                continue
+            assert any(index[i]['date'] == date for i in ids), (bv, '标题日期冲突', date, ids)
+    for event in events:
+        assert len(set(event['clips'])) == len(event['clips']), event['id']
+
 def check():
     events,clips,quiz,floors,books,arcs,meta=map(load,'events clips quiz trivia bbhzm arcs meta'.split())
     assert [e['id'] for e in events]==list(range(1,291))
@@ -18,6 +52,7 @@ def check():
     assert sum(len(e['subs']) for e in events)==19
     assert all(not e['url'] or e['BV'] in e['url'] for e in events)
     assert all(ids and all(1<=i<=290 for i in ids) for ids in arcs.values())
+    check_links(events, clips)
     core={c['BV']:c for c in clips}
     extra={c['BV'] for c in meta['official']}
     assert len(core)==len(clips)==1076 and len(extra)==19 and len(core.keys() & extra)==13

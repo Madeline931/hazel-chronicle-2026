@@ -13,6 +13,9 @@ const launch=async (size={width:1440,height:1000},extra=[])=>{
   else console.warn('External browser message',source.split('?')[0])
  }if(m.type()!=='log')console.log(m.location().url.split('?')[0],m.type(),m.text().slice(0,240))})
  p.on('response',r=>{if(r.status()>=400)errors.push(r.status()+r.url())})
+ // Keep the local UI and download tests independent of external endpoints.
+ await p.route('**/*',route=>route.request().url().startsWith('http://127.0.0.1:39627/')?
+  route.continue():route.fulfill({status:200,body:'',contentType:'text/html'}))
  await p.goto('http://127.0.0.1:39627/hazel/')
  p.setDefaultTimeout(8000)
  return {p,browser,errors}
@@ -31,7 +34,11 @@ if(process.argv.includes('--cover')){
   const page=await browser.newPage({viewport:{width:1200,height:630}})
   await page.goto(require('node:url').pathToFileURL(__dirname+'/share-card.html').href)
   assert(await page.evaluate(()=>[...document.images].every(img=>img.naturalWidth>0)))
+  await page.evaluate(()=>document.fonts.ready)
+  const caption=await page.locator('main span').innerText()
+  assert(caption.includes(require('../data/events.json').length+'场直播')&&caption.includes(require('../data/clips.json').length+'条切片'))
   await page.screenshot({path:'assets/share.jpg',type:'jpeg',quality:90})
+  fs.writeFileSync('scripts/share-pair.json',JSON.stringify(require('./share-pair.cjs')(),null,2)+'\n')
  }finally{await browser.close()}
  return
 }
@@ -67,7 +74,7 @@ for(const n of [20,120]){
  await click('[data-test="'+n+'"]');assert((await at('.test').innerText()).includes('1/'+n));await click('[data-quit]')
 }
 console.log('PASS quiz loops')
-await click('#fold')
+await at('#fold').press('Enter')
 for(const s of ['home','events','arcs','arc/0','clips','trivia','books','books/1','photos','review','stats','mine']){
  await goto(s)
  assert((await at('main').innerText()).length>12,s)
@@ -122,13 +129,21 @@ await click('[data-share]');const url=await at('textarea').inputValue()
 assert(!url.includes('private'));console.log('share',url)
 await click('a[href^="#share/"]');await wait('article');assert.equal(await count('article'),2)
 await goto('mine')
-const [dl]=await Promise.all([p.waitForEvent('download'),click('[data-export]')])
+const [dl]=await Promise.all([p.waitForEvent('download',{timeout:25000}),click('[data-export]')])
 await dl.saveAs('.qa/backup.json')
 const data=JSON.parse(fs.readFileSync('.qa/backup.json'))
 assert(data.items.e56.seen&&data.items.e56.star&&data.items.cBV1BUKG6SEcU.pin);assert.equal(data.cover,4);assert.equal(data.wrong.length,1)
 await click('[data-act=selected]')
+await p.evaluate(()=>localStorage.removeItem('hazel.stamps.2026'))
 await p.locator('#file').setInputFiles('.qa/backup.json');await click('#restore')
-assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['hazel.chronicle.2026.v1'])),data)
+const {stamps,...baseData}=data
+assert.equal(stamps.best,90)
+assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['hazel.chronicle.2026.v1'])),baseData)
+assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['hazel.stamps.2026'])),stamps)
+assert.match(await at('.stampWall').innerText(),/90%/)
+await p.locator('#file').setInputFiles({name:'legacy.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(baseData))})
+await click('#restore')
+assert.deepEqual(await p.evaluate(()=>JSON.parse(localStorage['hazel.stamps.2026'])),stamps)
 console.log('PASS search, notes, sharing, persistence and restore')
 await goto('home');await p.setViewportSize({width:390,height:844})
 for(const s of ['events','arcs','year/7','clips','trivia','books','photos','quiz','stats','mine','home']){
@@ -156,7 +171,7 @@ await phone.locator('#manquToggle').click()
 await phone.waitForSelector('#manquStage')
 await phone.locator('#manquToggle').click()
 assert(await phone.locator('#manquStage').isHidden())
-await phone.locator('#pet').click()
+await phone.locator('#pet').press('Enter')
 await phone.waitForSelector('aside.live[data-head]',{timeout:35000})
 assert.equal(loads.filter(s=>s.endsWith('/spritesheet.webp')).length,1)
 console.log('PASS mobile cold load and on-demand mascots')

@@ -1,19 +1,21 @@
-"""Recompile from the read-only December snapshot. Python 3.8+ and Pillow."""
+"""Compile ONLY the 2026-12-29 baseline, never the current release.
+
+Use --baseline-20261229 with the original read-only archives. Output goes
+under .qa/baseline-20261229, separate from all later corrections and additions.
+"""
 import hashlib, json, os, re, shutil, sys
 from pathlib import Path
 from collections import Counter
 from PIL import Image, ImageDraw, ImageFilter, ImageChops
 
-ROOT = Path(__file__).resolve().parents[1]
+PROJECT = Path(__file__).resolve().parents[1]
+ROOT = PROJECT/'.qa'/'baseline-20261229'
 BRAIN = Path(os.getenv('HAZEL_BRAIN', './sources/brain'))
 SRC = BRAIN / 'scratch'
 LAB = Path(os.getenv('HAZEL_LAB', './sources/lab'))
 ZIP = Path(os.getenv('HAZEL_ZIP', './sources/Hazel-2026-data.zip'))
 ART = Path(os.getenv('HAZEL_ART', './sources/art'))
 VIEW = LAB / 'Hazel-Live2D-v3.8.1-VTS/viewer'
-for directory in ('data','assets/outfits','assets/tieba','vendor','js/live2d'):
-    (ROOT/directory).mkdir(parents=True, exist_ok=True)
-
 def read(path):
     return path.read_text(encoding='utf-8-sig')
 
@@ -24,7 +26,7 @@ def digest(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 def media():
-    review = read(ROOT/'scripts/review.txt').splitlines()
+    review = read(PROJECT/'scripts/review.txt').splitlines()
     manifest = json.loads(read(BRAIN/'tieba_images/manifest.json'))
     files = {Path(s).name:int(floor) for floor,paths in manifest.items() for s in paths}
     assert len(files)==len(review)==57 and set(files)=={r.split('|')[0] for r in review}
@@ -203,5 +205,9 @@ def compile_data(public,styles):
         dump(name,content)
     print(len(custom),Counter(c['cat'] for c in clips.values()),len([e for e in events if e['clips']]))
 if __name__=='__main__':
+    if sys.argv[1:] != ['--baseline-20261229']:
+        sys.exit('仅用于2026-12-29基线。显式传入--baseline-20261229，输出至.qa/baseline-20261229。')
+    for directory in ('data','assets/outfits','assets/tieba','vendor','js/live2d'):
+        (ROOT/directory).mkdir(parents=True, exist_ok=True)
     compile_data(*media())
 

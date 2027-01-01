@@ -1,5 +1,6 @@
 // Run against a clean checkout. No browser, source archive or network required.
 import assert from 'node:assert/strict'
+import shareHashes from './share-pair.cjs'
 import {readFile,stat,readdir} from 'node:fs/promises'
 import {execFileSync} from 'node:child_process'
 import {fileURLToPath} from 'node:url'
@@ -40,6 +41,8 @@ assert.equal(db.images.length,47)
 assert.equal(db.gallery.length,43)
 assert.equal(new Set(db.gallery.map(x=>x.src)).size,43)
 const shareCard=await text('scripts/share-card.html')
+assert.deepEqual(shareHashes(),JSON.parse(await text('scripts/share-pair.json')),
+ 'Share card inputs or image changed. Run node scripts/browser_check.cjs --cover')
 assert(shareCard.includes(`${db.events.length}场直播`)&&shareCard.includes(`${db.clips.length}条切片`),'share-card.html stats out of date; update and regenerate assets/share.jpg')
 for(const x of [...db.images,...db.styles])await asset('assets/'+x.src)
 for(const name of ['spritesheet.webp','manqu_wink.webp','lvdong_cutout.webp','lvdong_sleep_cutout.webp','lvdong_anchors.json'])await asset('assets/manqu/'+name)

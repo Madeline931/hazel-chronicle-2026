@@ -1,21 +1,17 @@
 import {db} from './data.js'
-import {state} from './store.js'
+import {state,stampHistory,stampKey} from './store.js'
 import {hours,h,toast} from './ui.js'
 import {publicSite} from './community.js'
 
-const key='hazel.stamps.2026'
-function history(){
- try{return JSON.parse(localStorage.getItem(key))||{}}catch{return {}}
-}
 export function record(action,value=1){
- const log=history()
+ const log=stampHistory()
  log[action]=action==='best'?Math.max(log.best??0,value):(Number(log[action])||0)+1
- try{localStorage.setItem(key,JSON.stringify(log))}catch{return}
+ try{localStorage.setItem(stampKey,JSON.stringify(log))}catch{return}
  const section=document.querySelector('.stampWall')
  if(section)section.outerHTML=wall()
 }
 export const rank=p=>p==null?'待测验':p>=95?'风纪手账活字典':p>=80?'老资历紫字':p>=50?'野生绿冻':'路过白字'
-export function report(log=history(),items=state.items){
+export function report(log=stampHistory(),items=state.items){
  const seen=id=>items['e'+id]?.seen
  const watched=db.events.filter(e=>seen(e.id))
  const notes=Object.values(items).filter(v=>v.note?.trim()).length

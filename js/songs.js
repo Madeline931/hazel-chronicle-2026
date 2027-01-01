@@ -96,7 +96,19 @@ const tracks=[
  [283,2,"圣诞夜歌回","含杂谈的整场回放"],
  ["BV1H92bzQESq",1,"娃娃脸","与第一次歌回的自己合唱"],
  ["BV1Pc24znEzR",5,"Angel","跨晚陶喆《Angel》全程跟唱"],
- ["BV1ea2hzyEPD",5,"Runaway","跨晚陶喆《Runaway》跟唱"]
+ ["BV1ea2hzyEPD",5,"Runaway","跨晚陶喆《Runaway》跟唱"],
+ ["BV1r52MzZE6V",1,"一路向北","10月3日·具体场次待考据"],
+ ["BV1c52MzfEhD",1,"稻香","10月6日·同步视听场"],
+ ["BV1652MzZEZw",1,"不能说的秘密","10月6日·同步视听场"],
+ ["BV1EJ2MzsEpV",1,"安静","10月6日·同步视听场"],
+ ["BV1EJ2MzxES7",1,"等你下课","10月6日·同步视听场"],
+ ["BV1FJ2MzxEuC",1,"告白气球","10月6日·同步视听场"],
+ ["BV1EJ2MzsEdF",1,"蒲公英的约定","10月6日·同步视听场"],
+ ["BV1JJ2MzsEG3",1,"暗号","10月6日·同步视听场"],
+ ["BV13J2FzpEAQ",2,"吉他弹唱回","10月10日电台·歌切合集"],
+ ["BV11N2bzsE8x",1,"冻结","跨年回·米洗鳰原葉"],
+ ["BV19S2tzvEjG",1,"回到过去","跨年回·米洗鳰原葉"],
+ ["BV1wt2tzDECN",1,"回到过去","跨年回·新海天天天丶"]
 ]
 export function buildSongs(db){
  const src=new Map(db.videos.map(x=>[x.BV,x]))

@@ -1,5 +1,40 @@
 import {get} from './data.js'
 const key='hazel.chronicle.2026.v1'
+export const stampKey='hazel.stamps.2026'
+const stampFields=new Set(['best','lex','map','jelly','stroke','walk'])
+function validStamps(log){
+ if(!log||Array.isArray(log)||typeof log!=='object')throw Error('印章格式错误')
+ for(const [k,v] of Object.entries(log)){
+  if(!stampFields.has(k)||!Number.isSafeInteger(v)||v<0||(k==='best'&&v>100))throw Error('印章数据错误')
+ }
+ return {...log}
+}
+export function stampHistory(){
+ try{return validStamps(JSON.parse(localStorage.getItem(stampKey)??'{}'))}catch{return {}}
+}
+export function exportBackup(){
+ return {...state,stamps:stampHistory()}
+}
+export function validateBackup(raw){
+ const data=validate(raw)
+ if(Object.hasOwn(raw,'stamps'))data.stamps=validStamps(raw.stamps)
+ return data
+}
+export function restoreBackup(raw){
+ const {stamps,...next}=validateBackup(raw)
+ // Legacy exports carry no achievement history. Keep the current one intact.
+ if(stamps===undefined)return restore(next)
+ const previous=localStorage.getItem(stampKey)
+ localStorage.setItem(stampKey,JSON.stringify(stamps))
+ try{localStorage.setItem(key,JSON.stringify(next))}
+ catch(error){
+  if(previous===null)localStorage.removeItem(stampKey)
+  else localStorage.setItem(stampKey,previous)
+  throw error
+ }
+ state=next
+ publish()
+}
 const empty=()=>({version:1,items:{},wrong:[],cover:8})
 export let state=empty()
 const subscribers=new Set()

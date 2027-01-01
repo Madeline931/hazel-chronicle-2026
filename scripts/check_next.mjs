@@ -9,7 +9,7 @@ import {issueURL,publicSite} from '../js/community.js'
 import {playerURL} from '../js/player.js'
 import {options,candidates} from '../js/lottery.js'
 import {report,rank} from '../js/achievements.js'
-import {state} from '../js/store.js'
+import {state,stampKey,exportBackup,restoreBackup,validateBackup} from '../js/store.js'
 const file=path=>readFile(new URL('../'+path,import.meta.url),'utf8')
 globalThis.fetch=async path=>({ok:true,json:async()=>JSON.parse(await file(path))})
 await init()
@@ -66,6 +66,38 @@ for(const [i] of options.entries()){
  assert(!candidates(i,true).includes(pool[0]))
  state.items={}
 }
+// Round-trip via a fresh store, then try an older export and malformed input.
+const memory=new Map()
+globalThis.localStorage={
+ getItem:k=>memory.get(k)??null,removeItem:k=>memory.delete(k),
+ setItem(k,value){memory.set(k,value)}
+}
+const stamps={best:95,lex:2,map:4,jelly:1,stroke:3,walk:1}
+memory.set(stampKey,JSON.stringify(stamps))
+const snapshot=JSON.parse(JSON.stringify(exportBackup()))
+assert.deepEqual(snapshot.stamps,stamps)
+memory.clear()
+restoreBackup(snapshot)
+assert.deepEqual(exportBackup(),snapshot)
+assert.deepEqual(report(),report(stamps))
+const {stamps:unused,...legacy}=snapshot
+restoreBackup({...legacy,cover:2})
+assert.equal(state.cover,2)
+assert.deepEqual(exportBackup().stamps,stamps)
+assert(!Object.hasOwn(state,'stamps'))
+for(const invalid of [null,[],0,{map:-1},{best:101},{lex:.5},{best:'95'},{custom:2}]){
+ assert.throws(()=>validateBackup({...snapshot,stamps:invalid}))
+}
+const saved=new Map(memory)
+const normalWrite=localStorage.setItem
+localStorage.setItem=(k,v)=>{if(k!==stampKey)throw Error('quota');normalWrite(k,v)}
+assert.throws(()=>restoreBackup({...snapshot,stamps:{best:0}}),/quota/)
+assert.deepEqual(memory,saved)
+assert.equal(state.cover,2)
+localStorage.setItem=normalWrite
+restoreBackup({...snapshot,stamps:{}})
+assert.deepEqual(exportBackup().stamps,{})
+delete globalThis.localStorage
 assert.equal(report({}).earned,1)
 assert.equal(rank(95),'风纪手账活字典')
 assert.equal(report({best:95}).earned,3)

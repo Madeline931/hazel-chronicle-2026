@@ -3,7 +3,7 @@ import {flipCards} from './views/lexicon.js'
 import {downloadPoster,record} from './achievements.js'
 import {lottery} from './lottery.js'
 import {init,db,get} from './data.js'
-import {state,subscribe,load,restore,patch,item,validate} from './store.js'
+import {state,subscribe,load,restore,patch,item,validateBackup,exportBackup,restoreBackup} from './store.js'
 import {icon,$,all,h,img,heading,dialog,copy,toast,hours} from './ui.js'
 import {index,prepareSearch,search,related,more} from './search.js'
 import {mascot,react,boot} from './live2d-mascot.js'
@@ -68,16 +68,20 @@ function edit(k){
 }
 function backup(){
  const a=document.createElement('a')
- a.href=URL.createObjectURL(new Blob([JSON.stringify(state,null,2)],{type:'application/json'}))
+ a.href=URL.createObjectURL(new Blob([JSON.stringify(exportBackup(),null,2)],{type:'application/json'}))
  a.download='Hazel-2026-'+new Date().toISOString().slice(0,10)+'.json'
  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
 }
 async function importBackup(file){
  try{
   if(file.size>10000000)throw Error('备份超过 10 MB')
-  const data=validate(JSON.parse(await file.text()))
-  dialog('恢复手账',`<p>导入 ${Object.keys(data.items).length} 条记录和 ${data.wrong.length} 道错题，将覆盖当前浏览器中的手账、错题与封面。</p><button class="primary" id="restore">确认恢复</button>`)
-  $('#restore').onclick=()=>{restore(data);panel.close();toast('已恢复备份')}
+  const data=validateBackup(JSON.parse(await file.text()))
+  const info=data.stamps?'将同时恢复测验最高分与印章记录。':'旧版备份不含印章，保留本机最高分和印章记录。'
+  dialog('恢复手账',`<p>导入 ${Object.keys(data.items).length} 条记录和 ${data.wrong.length} 道错题，将覆盖当前浏览器中的手账、错题与封面。${info}</p><button class="primary" id="restore">确认恢复</button>`)
+  $('#restore').onclick=()=>{
+   try{restoreBackup(data);panel.close();toast('已恢复备份')}
+   catch{toast('恢复失败，请检查浏览器存储空间')}
+  }
  }catch(err){toast('无法导入，请检查备份格式。原数据已保留。')}
 }
 function share(){
