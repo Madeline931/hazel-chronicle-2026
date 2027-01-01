@@ -56,7 +56,7 @@ export function stats(){
  }).join('')}</div></section>`+monthly()+`<div class="grid">${ring('直播类型',db.events,'kind')}${ring('核心切片分类',db.clips,'cat')}${rank('最长单场',db.events,'sec')}${rank('播放量快照',db.clips,'views')}</div>
  <details class="paper"><summary>交叉验证边界与待核线索</summary>
  <p>${db.events.length} 条中有 ${db.events.filter(e=>e.source==='官方').length} 条官方、${db.events.filter(e=>e.source==='民间补档').length} 条补档和 ${db.events.filter(e=>e.source==='仅切片佐证').length} 条仅有切片佐证。${db.events.reduce((n,e)=>n+e.subs.length,0)} 个子段不重复累计。主本共 ${dur(db.events.reduce((n,e)=>n+e.sec,0))}，包含两次推流测试，断流重开可能拆成多条。空白日期表示档案未收录。</p>
- <p>贴吧 #62 提到的 5 月下旬棉花糖回缺少日期和 BV，未计入。${link(bv('BV1Pi2FzrERf'),'女仆新衣切片')}标题写 11 月 27 日，简介写 11 月 13 日，暂归 ${go('e250','#250')}。</p>
+ <p>贴吧 #62 提到的 5 月下旬棉花糖回缺少日期和 BV，未计入。${link(bv('BV1Pi2FzrERf'),'女仆新衣切片')}标题误标11月27日。简介注明11月13日23点场，首帧显示23:01，归入 ${go('e250','#250')}。</p>
  <p>12 月 20 日双 P 重复部分已扣除。12 月 22 日官录两 P 间缺 3:15:09，民录暂不累加。Q51、52、55 引用民间长切。专题按关联场次累计整个主本，同场可跨多个专题。类型按标题和摘要归类，观赛与同步看含推定场次。</p></details>`
 }
 

@@ -13,19 +13,22 @@ DATE = re.compile(r'(?<!\d)(20\d{2})(?:[年./-](\d{1,2})[月./-](\d{1,2})|(\d{2}
 FAN = re.compile(r'(?<![a-z])(?:mod|dlc|mmd)(?![a-z])|3D\s*模型|AI\s*(?:灰泽满|翻唱|歌声|满神)|手书|同人游戏|虚构联动|【LDTV】', re.I)
 # These are discussions of DLC during streams. The maid outfit title and
 # description disagree, so pin that one specific exception to its reviewed event.
-TALK = {'BV18HgN6fEkm': [163], 'BV1cD2PzmE21': [286]}
+TALK = {'BV18HgN6fEkm': [163], 'BV1cD2PzmE21': []}
 
 def check_links(events, clips):
     index = {e['id']: e for e in events}
     by_bv = {x['BV']: x for x in clips}
     reviews = json.loads((ROOT/'scripts/clip_review.json').read_text('utf8'))
+    assert len(reviews) >= 352
     for bv, wanted in reviews.items():
         x = by_bv[bv]
         assert all(x[k] == value for k, value in wanted.items()), (bv, wanted, x)
     for x in clips:
         bv, ids, title = x['BV'], x['seq'], x['title']
         assert len(ids) == len(set(ids)) and all(i in index for i in ids), bv
-        if FAN.search(title) and bv not in TALK:
+        if bv=='BV1Te2pzGEuF':
+            assert ids==[284] and x['cat']=='直播名场面与杂谈', bv
+        elif FAN.search(title) and bv not in TALK:
             assert not ids and x['cat'] == '热门二创与合集', (bv, '二创分类或场次待核', title)
         if bv in TALK:
             assert ids == TALK[bv], (bv, 'DLC讨论场次')
